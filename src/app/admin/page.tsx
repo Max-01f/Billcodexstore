@@ -19,8 +19,9 @@ export default async function AdminDashboardPage() {
   const session = await auth();
   const role = (session?.user as { role?: string } | undefined)?.role;
 
-  if (!session?.user?.id) redirect("/login");
-  if (role !== "ADMIN") redirect("/cuenta");
+  if (!session?.user?.id || role !== "ADMIN") {
+    redirect("/admin/login");
+  }
 
   const [orders, productsRaw, categories, slidesRaw, couponsRaw] =
     await Promise.all([

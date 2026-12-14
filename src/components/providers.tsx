@@ -3,7 +3,6 @@
 import * as React from "react";
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { SessionProvider } from "next-auth/react";
 import { MotionConfig } from "framer-motion";
 import { Toaster } from "sonner";
 import { useCurrencyStore } from "@/store/currency-store";
@@ -69,24 +68,22 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableSystem={false}
       disableTransitionOnChange
     >
-      <SessionProvider>
-        <QueryClientProvider client={queryClient}>
-          <MotionConfig
-            reducedMotion="user"
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <CurrencyAutoDetector />
-            {children}
-            <Toaster
-              position="bottom-right"
-              toastOptions={{
-                className:
-                  "bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-xl font-sans",
-              }}
-            />
-          </MotionConfig>
-        </QueryClientProvider>
-      </SessionProvider>
+      <QueryClientProvider client={queryClient}>
+        <MotionConfig
+          reducedMotion="user"
+          transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <CurrencyAutoDetector />
+          {children}
+          <Toaster
+            position="bottom-right"
+            toastOptions={{
+              className:
+                "bg-[var(--surface)] text-[var(--text-primary)] border border-[var(--border-subtle)] rounded-xl font-sans",
+            }}
+          />
+        </MotionConfig>
+      </QueryClientProvider>
     </NextThemesProvider>
   );
 }

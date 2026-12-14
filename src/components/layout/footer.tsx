@@ -5,6 +5,7 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 import { ShieldCheck, Zap, Headphones } from "lucide-react";
 import { useLanguageStore } from "@/store/language-store";
 import { DICTIONARY } from "@/lib/i18n";
+import { buildWhatsAppSupportUrl } from "@/lib/whatsapp";
 
 const DEVELOPER_NAME = process.env.NEXT_PUBLIC_DEVELOPER_NAME || "Max Codex";
 const DEVELOPER_URL =
@@ -89,10 +90,10 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-[var(--text-secondary)]">
               <li>
                 <Link
-                  href="/cuenta"
+                  href="/catalogo"
                   className="hover:text-[var(--text-primary)] transition-colors"
                 >
-                  {tn.vault}
+                  {tn.catalog}
                 </Link>
               </li>
               <li>
@@ -112,12 +113,14 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/checkout"
+                <a
+                  href={buildWhatsAppSupportUrl(undefined, lang)}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="hover:text-[var(--text-primary)] transition-colors"
                 >
-                  Checkout
-                </Link>
+                  WhatsApp (+51 926 011 983)
+                </a>
               </li>
             </ul>
           </div>

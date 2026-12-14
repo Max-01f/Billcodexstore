@@ -9,7 +9,6 @@ import {
   Plus,
   Minus,
   ShoppingBag,
-  ArrowRight,
   Zap,
   Tag,
 } from "lucide-react";
@@ -241,35 +240,22 @@ export function CartDrawer() {
                   </div>
                 </div>
 
-                <div className="space-y-2">
-                  <Button className="w-full" size="lg" asChild>
-                    <a
-                      href={buildWhatsAppCartUrl({
-                        items,
-                        currency,
-                        lang,
-                        couponCode,
-                        discountUsd,
-                      })}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      <WhatsAppIcon className="h-4 w-4" />
-                      {t.checkoutWhatsApp}
-                    </a>
-                  </Button>
-                  <Button
-                    variant="outline"
-                    className="w-full"
-                    size="sm"
-                    asChild
+                <Button className="w-full" size="lg" asChild>
+                  <a
+                    href={buildWhatsAppCartUrl({
+                      items,
+                      currency,
+                      lang,
+                      couponCode,
+                      discountUsd,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
                   >
-                    <Link href="/checkout" onClick={() => setOpen(false)}>
-                      {t.checkoutWeb}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                  </Button>
-                </div>
+                    <WhatsAppIcon className="h-4 w-4" />
+                    {t.checkoutWhatsApp}
+                  </a>
+                </Button>
               </div>
             )}
           </motion.aside>

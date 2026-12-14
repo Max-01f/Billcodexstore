@@ -404,7 +404,6 @@ export async function approveOrderAndDeliverAction(formData: FormData) {
   });
 
   revalidatePath("/admin");
-  revalidatePath("/cuenta");
 }
 
 export async function addInventoryStockAction(formData: FormData) {
