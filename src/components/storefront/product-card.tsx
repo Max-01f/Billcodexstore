@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Zap, ShieldCheck, ArrowUpRight, Plus, Check } from "lucide-react";
+import { Zap, ShieldCheck, ArrowUpRight, Plus, Check, X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ToolLogo } from "@/components/ui/tool-logo";
@@ -25,6 +25,7 @@ export interface ProductCardData {
   platformBadge: string | null;
   deliveryType: "AUTO" | "MANUAL";
   warrantyDays: number;
+  isOutOfStock?: boolean;
   categoryName: string;
   categorySlug: string;
   defaultVariant: {
@@ -61,9 +62,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     ? translateVariantName(variant.name, lang)
     : t.noVariants;
 
-  const inStock = variant
-    ? variant.stockCount > 0 || product.deliveryType === "MANUAL"
-    : false;
+  const outOfStock = Boolean(product.isOutOfStock);
+  const inStock = Boolean(variant) && !outOfStock;
 
   const priceFormatted = variant
     ? `${formatPrice(variant.priceUsd, currency)} (${currency})`
@@ -101,27 +101,59 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   };
 
   return (
-    <article className="group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-[#739AF9]/60 hover:shadow-[0_12px_32px_rgba(115,154,249,0.12)]">
-      <div>
+    <article
+      className={`group relative flex h-full flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-all duration-200 ${
+        outOfStock
+          ? "grayscale opacity-65 border-zinc-700/70 bg-zinc-900/75"
+          : "border-[var(--border-subtle)] bg-[var(--surface)] hover:-translate-y-1 hover:border-[#739AF9]/60 hover:shadow-[0_12px_32px_rgba(115,154,249,0.12)]"
+      }`}
+    >
+      {outOfStock && (
+        <>
+          <div
+            className="pointer-events-none absolute inset-0 opacity-[0.06]"
+            style={{
+              backgroundImage:
+                "repeating-linear-gradient(-45deg, #ffffff 0, #ffffff 1px, transparent 1px, transparent 10px)",
+            }}
+          />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-zinc-300/70 to-transparent animate-pulse" />
+        </>
+      )}
+      <div className="relative z-10">
         {/* Fila superior: Logo grande a la izquierda + Badges limpios a la derecha */}
         <div className="flex items-start justify-between gap-3">
           <Link
             href={`/producto/${product.slug}`}
-            className="shrink-0 focus:outline-none"
+            className="relative shrink-0 focus:outline-none"
           >
             <ToolLogo
               src={product.imageUrl}
               alt={product.name}
               size="lg"
-              className="group-hover:border-[#739AF9]/60 transition-colors"
+              className={
+                outOfStock
+                  ? "opacity-60 border-zinc-600/60"
+                  : "group-hover:border-[#739AF9]/60 transition-colors"
+              }
             />
+            {outOfStock && (
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-[20px] bg-black/45">
+                <span className="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 bg-zinc-900/90 text-white shadow-md animate-pulse">
+                  <X className="h-4 w-4 stroke-[2.5]" />
+                </span>
+              </span>
+            )}
           </Link>
 
           <div className="flex flex-col items-end gap-1.5 min-w-0">
-            {inStock ? (
-              <Badge variant="success">{t.inStock}</Badge>
+            {outOfStock ? (
+              <Badge variant="danger" className="gap-1 animate-pulse">
+                <X className="h-3 w-3 stroke-[2.5]" />
+                {t.outOfStock}
+              </Badge>
             ) : (
-              <Badge variant="danger">{t.outOfStock}</Badge>
+              <Badge variant="success">{DICTIONARY[lang].product.available}</Badge>
             )}
             {translated.platformBadge && (
               <span className="font-mono text-[11px] text-[#9DB9FC] truncate max-w-full">
@@ -210,7 +242,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
               </a>
             </Button>
           ) : (
-            <Button size="sm" disabled>
+            <Button size="sm" disabled className="gap-1.5">
+              <X className="h-3.5 w-3.5" />
               {t.outOfStock}
             </Button>
           )}

@@ -44,10 +44,12 @@ export async function generateMetadata({
 }
 
 const SLUG_ALIASES: Record<string, string> = {
-  "chatgpt-plus": "chatgpt-openai",
-  "claude-pro": "google-gemini-ai",
-  "microsoft-365-1tb": "coursera-premium-org",
-  "nordvpn-complete": "nordvpn-premium-1-mes",
+  "chatgpt-plus": "chatgpt-plus-1-mes-privada",
+  "chatgpt-openai": "chatgpt-plus-1-mes-privada",
+  "claude-pro": "grok-plus-1-mes",
+  "microsoft-365-1tb": "coursera-premium-org-12-meses",
+  "nordvpn-complete": "surfshark-vpn-2-meses",
+  "nordvpn-premium-1-mes": "surfshark-vpn-2-meses",
 };
 
 export default async function ProductPage({ params }: ProductPageProps) {
@@ -113,6 +115,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
       platformBadge: p.platformBadge,
       deliveryType: p.deliveryType,
       warrantyDays: p.warrantyDays,
+      isOutOfStock: p.isOutOfStock,
       categoryName: p.category.name,
       categorySlug: p.category.slug,
       defaultVariant: first
@@ -160,9 +163,15 @@ export default async function ProductPage({ params }: ProductPageProps) {
           shortDescription: product.shortDescription,
           description: product.description,
           imageUrl: product.images[0] ?? null,
+          bannerImage: product.bannerImage ?? null,
+          demoVideoUrl: product.demoVideoUrl ?? null,
+          demoVideoPosition: product.demoVideoPosition,
+          demoVideoSize: product.demoVideoSize,
+          demoVideoAlign: product.demoVideoAlign,
           platformBadge: product.platformBadge,
           deliveryType: product.deliveryType,
           warrantyDays: product.warrantyDays,
+          isOutOfStock: product.isOutOfStock,
           warrantyTerms: product.warrantyTerms,
           activationSteps: product.activationSteps,
           categoryName: product.category.name,

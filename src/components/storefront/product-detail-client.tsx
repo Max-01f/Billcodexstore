@@ -5,7 +5,7 @@ import {
   Zap,
   ShieldCheck,
   Check,
-  ShoppingBag,
+  Plus,
   Clock,
 } from "lucide-react";
 import { WhatsAppIcon } from "@/components/ui/whatsapp-icon";
@@ -37,6 +37,7 @@ interface ProductDetailClientProps {
   imageUrl?: string | null;
   deliveryType: "AUTO" | "MANUAL";
   warrantyDays: number;
+  isOutOfStock?: boolean;
   variants: VariantOption[];
 }
 
@@ -47,6 +48,7 @@ export function ProductDetailClient({
   imageUrl,
   deliveryType,
   warrantyDays,
+  isOutOfStock = false,
   variants,
 }: ProductDetailClientProps) {
   const addItem = useCartStore((s) => s.addItem);
@@ -60,7 +62,7 @@ export function ProductDetailClient({
 
   if (!selected) return null;
 
-  const inStock = selected.stockCount > 0 || deliveryType === "MANUAL";
+  const inStock = !isOutOfStock;
   const priceText = `${formatPrice(selected.priceUsd, currency)} (${currency})`;
   const whatsappUrl = buildWhatsAppProductUrl({
     productName,
@@ -106,13 +108,12 @@ export function ProductDetailClient({
         </div>
 
         {inStock ? (
-          <Badge variant="success">
-            {deliveryType === "AUTO"
-              ? `${tc.inStock} (${selected.stockCount})`
-              : t.available}
-          </Badge>
+          <Badge variant="success">{t.available}</Badge>
         ) : (
-          <Badge variant="danger">{tc.outOfStock}</Badge>
+          <Badge variant="danger" className="gap-1.5 animate-pulse">
+            <span className="h-1.5 w-1.5 rounded-full bg-rose-400 animate-ping" />
+            {tc.outOfStock}
+          </Badge>
         )}
       </div>
 
@@ -124,7 +125,6 @@ export function ProductDetailClient({
         <div className="mt-3 grid grid-cols-1 gap-2.5">
           {variants.map((v) => {
             const isSelected = v.id === selected.id;
-            const available = v.stockCount > 0 || deliveryType === "MANUAL";
             return (
               <button
                 key={v.id}
@@ -151,8 +151,7 @@ export function ProductDetailClient({
                       {translateVariantName(v.name, lang)}
                     </p>
                     <p className="mt-0.5 font-mono text-[11px] text-[var(--text-muted)]">
-                      {v.durationDays} {t.days} ·{" "}
-                      {available ? t.available : t.outOfStockShort}
+                      {v.durationDays} {t.days} · {t.available}
                     </p>
                   </div>
                 </div>
@@ -168,9 +167,13 @@ export function ProductDetailClient({
       {/* CTAs: Protagonista WhatsApp + Secundario Carrito */}
       <div className="space-y-2.5">
         {inStock ? (
-          <Button size="lg" className="w-full" asChild>
+          <Button
+            size="lg"
+            className="w-full shadow-[0_0_24px_rgba(115,154,249,0.28)]"
+            asChild
+          >
             <a href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-              <WhatsAppIcon className="h-4 w-4" />
+              <WhatsAppIcon className="h-5 w-5" />
               {t.acquireWhatsApp}
             </a>
           </Button>
@@ -187,7 +190,7 @@ export function ProductDetailClient({
           disabled={!inStock}
           onClick={handleAddToCart}
         >
-          <ShoppingBag className="h-4 w-4" />
+          <Plus className="h-4 w-4" />
           {t.addToCart}
         </Button>
       </div>

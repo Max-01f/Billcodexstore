@@ -10,276 +10,637 @@ export interface ProductTranslation {
 }
 
 const PRODUCT_EN: Record<string, ProductTranslation> = {
-  "chatgpt-openai": {
-    name: "ChatGPT (OpenAI)",
-    platformBadge: "OpenAI",
+  "chatgpt-plus-1-mes-privada": {
+    name: "ChatGPT Plus 1 Month — Private Account",
+    platformBadge: "AI · OpenAI",
     shortDescription:
-      "Access ChatGPT Plus, Go, and Business with GPT-4o, advanced data analysis, image generation, and voice.",
+      "Private ChatGPT Plus account for 1 month. Instant access with email, password, and 2FA code.",
     description:
-      "Boost your productivity with our official ChatGPT (OpenAI) plans tailored to your budget: from shared or private accounts to ChatGPT Business seats directly on your own email.",
+      "We deliver login credentials for a private ChatGPT Plus account for 1 month. Original email inbox is not included, so email/password changes are not guaranteed. Verify access right upon delivery.",
     activationSteps: [
-      "Private/Go: Sign in with the provided email, password, and 2FA code (record your screen on first login).",
-      "On Private accounts: update 2FA inside the same active session without logging out.",
-      "Business on your email: accept the official invite sent directly to your inbox.",
+      "Before signing in for the first time, record your full screen (including any code, 2FA, or password prompt).",
+      "Sign in as soon as you receive the credentials. Report any initial login issue within 20 minutes with the full screen recording.",
+      "Verify that the Plus plan is active.",
+      "Update 2FA inside the same active session without logging out first.",
     ],
     warrantyTerms:
-      "Private/Shared: 24-hour warranty (up to 3 days on Shared). Business & Go: 7-day warranty.",
+      "24-hour warranty for first login support with full screen recording.",
   },
-  "google-gemini-ai": {
-    name: "Google Gemini AI",
-    platformBadge: "Google AI",
+  "spotify-premium-3-meses": {
+    name: "Spotify Premium 3 Months — Full Account",
+    platformBadge: "Streaming",
     shortDescription:
-      "Gemini AI Pro & Plus with massive Google Drive storage (up to 5 TB) and monthly Flow credits.",
+      "Spotify Premium account for 3 months with email and password. Ad-free music & offline downloads.",
     description:
-      "Google's AI ecosystem integrated with Drive and creative tools. Available as assisted activation on your account without a card, 12-month redeem link, or ready-to-use 5 TB account.",
+      "Enjoy 3 months of Spotify Premium with full access: ad-free streaming, offline downloads, and unlimited skips.",
     activationSteps: [
-      "Gemini AI Pro 3 Months: full assisted activation on your account with no card required.",
-      "Gemini Plus 12 Months + 400GB: redeem the link on your permanent account with your own card (1 attempt).",
-      "Google AI Pro + 5 TB: sign in with Gmail, password, recovery, and 2FA without closing the payment profile.",
+      "Receive your Spotify Premium email and password.",
+      "Sign in to the Spotify app or web player upon delivery.",
+      "Verify Premium status and enjoy ad-free music.",
     ],
-    warrantyTerms:
-      "Pro 3M on your account: 5-day activation warranty. 12M link: 12 hours. Ready 5 TB account: 24-hour access warranty.",
+    warrantyTerms: "3-day warranty against initial access issues.",
   },
-  "elevenreader-ultra": {
-    name: "ElevenReader Ultra — 12 Months",
-    platformBadge: "ElevenLabs",
+  "figma-education-1-ano": {
+    name: "Figma Education 1 Year — Higher Education",
+    platformBadge: "UI/UX Design",
     shortDescription:
-      "Unlimited text-to-speech for PDFs & books, 1,000+ AI voices in 30+ languages, and 20h/mo audiobooks.",
+      "1-year Figma Education plan with unlimited files & projects, 3,000 AI credits/mo, and Figma Make.",
     description:
-      "Turn any document, article, or book into ultra-realistic audio. Official sign-in link delivered for your own ElevenReader account with no card required and offline listening.",
+      "We deliver email, password, and a clear guide for 1 year of Figma Education. Includes unlimited files and projects, unlimited version history, 3,000 monthly AI credits, and Figma Make.",
     activationSteps: [
-      "Open the official link delivered within 7 days of purchase.",
-      "Sign in with your own ElevenReader account (no card required).",
-      "Enjoy 12 months of unlimited reading and premium voices.",
+      "Receive the email, password, and setup guide from BillCodex.",
+      "Sign in to Figma following the included steps.",
+      "Verify that your Education plan is active.",
     ],
-    warrantyTerms: "7-day warranty for official link redemption and activation.",
+    warrantyTerms: "7-day warranty for plan activation and verification.",
   },
-  "extension-audio-capture-elevenreader": {
-    name: "Audio Capture Extension for ElevenReader",
-    platformBadge: "BillCodex Exclusive",
+  "figma-education-2-anos": {
+    name: "Figma Education 2 Years — Higher Education",
+    platformBadge: "UI/UX Design",
     shortDescription:
-      "Exclusive BillCodex extension that captures and downloads ElevenReader internal audio (24h+ continuous).",
+      "Outlook account for 2-year Figma Education with Premium features and unlimited projects.",
     description:
-      "Developed exclusively by BillCodex. Captures and downloads only the internal audio from the ElevenReader tab while you work on other tasks, without recording microphone or other videos.",
+      "We deliver a full Outlook account to access Figma Education for 2 years. The same email and password work for both Outlook and Figma.",
     activationSteps: [
-      "Download and install the extension in your browser following the included guide.",
-      "Open ElevenReader in a tab and enable smart audio capture.",
-      "Export clean audio in the background with no time limits.",
+      "Receive the Outlook email and password.",
+      "Use the same credentials to sign in to Figma.",
+      "Select Figma Education during initial setup.",
+      "Enable 2FA to protect your account and verify Premium status.",
     ],
-    warrantyTerms:
-      "One-time lifetime payment with direct BillCodex technical support included.",
-  },
-  "grok-cursor-premium": {
-    name: "Grok + Cursor Premium — 14 Days",
-    platformBadge: "xAI & Cursor",
-    shortDescription:
-      "Combined access to Grok (Chat, voice & Imagine) and Cursor Premium AI coding editor for 14 days.",
-    description:
-      "Ideal combo for developers and creators: use Grok with voice & Imagine alongside the Cursor Premium AI editor for 14 days.",
-    activationSteps: [
-      "Sign in with the provided email and password (web usage recommended).",
-      "Only password changes are allowed; do not alter the email or linked account.",
-    ],
-    warrantyTerms: "12-hour replacement warranty from delivery.",
+    warrantyTerms: "7-day warranty when following security guidelines.",
   },
   "muse-ai-31b-tokens": {
-    name: "Muse AI — 31B Tokens",
-    platformBadge: "Muse AI",
+    name: "Muse AI — Ready Account with 31B Tokens",
+    platformBadge: "AI · Generation",
     shortDescription:
-      "Ready-to-use account with 31B non-expiring tokens to generate AI images, videos, and content.",
+      "Ready-to-use Muse AI account with 31B non-expiring tokens and full email access.",
     description:
-      "Generate AI images and videos without worrying about expiration dates. Includes full access to the associated email.",
+      "Get a ready-to-use Muse AI account with 31B non-expiring tokens and full access to the associated email to create AI images, videos, and more.",
     activationSteps: [
-      "Sign in using the provided account and email credentials.",
-      "Verify your 31B non-expiring token balance and start creating.",
+      "Receive Muse AI and full email credentials.",
+      "Sign in immediately upon delivery.",
+      "Confirm your 31B token balance is available.",
+      "Update passwords or enable security settings.",
+    ],
+    warrantyTerms: "24-hour warranty for access and balance verification.",
+  },
+  "muse-ai-1b-tokens": {
+    name: "Muse AI — Ready Account with 1B Tokens",
+    platformBadge: "AI · Generation",
+    shortDescription:
+      "Ready-to-use Muse AI account with 1B non-expiring tokens and full email access.",
+    description:
+      "Budget-friendly ready Muse AI account with 1B non-expiring tokens and full email access for generating AI images and videos.",
+    activationSteps: [
+      "Receive Muse AI and email credentials.",
+      "Sign in upon delivery and verify your 1B tokens.",
+      "Change passwords to secure your access.",
     ],
     warrantyTerms: "24-hour warranty for access verification.",
   },
-  "gamma-pro-12-meses": {
-    name: "Gamma Pro — 12 Months",
-    platformBadge: "Gamma",
+  "muse-ai-2b-tokens": {
+    name: "Muse AI — Ready Account with 2B Tokens",
+    platformBadge: "AI · Generation",
     shortDescription:
-      "Official coupon to activate 12 months of Gamma Pro on your own account and create AI presentations.",
+      "Ready-to-use Muse AI account with 2B non-expiring tokens and full email access.",
     description:
-      "Design professional presentations, documents, and websites in seconds with Gamma Pro. Official coupon delivered to redeem directly on your account.",
+      "Ready-to-use Muse AI account with 2B non-expiring tokens and full email access for AI image and video creation.",
     activationSteps: [
-      "Redeem the official coupon on your Gamma account within 7 days.",
-      "At checkout completion, link your own or virtual card to activate the annual plan.",
+      "Receive Muse AI and full email credentials.",
+      "Sign in upon delivery and confirm your 2B tokens.",
+      "Update passwords to protect your account.",
     ],
-    warrantyTerms: "7-day warranty on the official coupon.",
+    warrantyTerms: "24-hour warranty for access verification.",
   },
-  "netflix-premium-4k": {
-    name: "Netflix Premium 4K UHD",
+  "netflix-premium-4k-1-mes": {
+    name: "Netflix Premium 4K UHD 1 Month — Private Profile",
     platformBadge: "4K Ultra HD",
     shortDescription:
-      "Exclusive private profile (with your name & PIN) on a 4K UHD account. No VPN needed in 130+ countries.",
+      "Private 4K UHD Netflix profile for 1 month with name and PIN. No VPN needed in Peru.",
     description:
-      "Enjoy series and movies in 4K Ultra HD with your own private profile and PIN. Easy email sign-in with OTP code for up to 2 registered devices (1 concurrent screen).",
+      "Watch series and movies in 4K Ultra HD on your own private profile with name and PIN. Keep signed in on up to 2 devices, watching 1 screen at a time.",
     activationSteps: [
-      "Enter the provided email and request the OTP code to sign in.",
-      "Use only your assigned profile with your PIN.",
+      "Receive the login email, your profile name, and your PIN.",
+      "Sign in to Netflix and enter the verification code sent to that email.",
+      "Select only your assigned profile and enter your PIN.",
+      "Remember: max 2 registered devices, 1 concurrent stream.",
     ],
-    warrantyTerms: "7-day warranty with fast WhatsApp support.",
-  },
-  "spotify-premium": {
-    name: "Spotify Premium",
-    platformBadge: "Hi-Fi Audio",
-    shortDescription:
-      "Ad-free music, offline downloads, and unlimited skips on a ready-to-use individual account.",
-    description:
-      "Listen to your favorite music and podcasts without ads, in top audio quality and offline mode.",
-    activationSteps: [
-      "Sign in to the Spotify app with the provided email and password.",
-      "Download your playlists for offline listening.",
-    ],
-    warrantyTerms: "3-day warranty against any initial access issue.",
-  },
-  "youtube-premium-familiar": {
-    name: "YouTube Premium Family",
-    platformBadge: "YouTube + Music",
-    shortDescription:
-      "Activated on your own Gmail within 24h: ad-free YouTube, offline downloads, and YouTube Music.",
-    description:
-      "Activate YouTube Premium directly on your personal Gmail via family invite. Includes clear guide if a country mismatch appears (closing Google payment profile).",
-    activationSteps: [
-      "Send us your Gmail address after confirming your purchase on WhatsApp.",
-      "Accept the family invite within 24h (if a country error appears, we guide you to close your payment profile).",
-      "Do not leave the family group to keep your warranty active.",
-    ],
-    warrantyTerms: "7-day warranty while remaining in the family group.",
-  },
-  "amazon-prime-video-6-meses": {
-    name: "Amazon Prime Video — 6 Months",
-    platformBadge: "Prime Video",
-    shortDescription:
-      "Exclusive private account for 6 months on Smart TV, PC, Android & iOS with Outlook email access.",
-    description:
-      "Enjoy original series, movies, and live sports on Prime Video for 6 full months with a private account.",
-    activationSteps: [
-      "Sign in to Prime Video and Outlook using the same provided credentials.",
-      "Do not change the associated email to keep your warranty.",
-    ],
-    warrantyTerms: "7-day warranty.",
-  },
-  "crunchyroll-mega-fan": {
-    name: "Crunchyroll Mega Fan",
-    platformBadge: "HD Anime",
-    shortDescription:
-      "Ad-free anime simulcasts from Japan. Choose between 1-Month Private Profile or 12-Month Full Account.",
-    description:
-      "Access the largest HD anime catalog ad-free. Available as a renewable private profile or a full 12-month private account with email access.",
-    activationSteps: [
-      "Sign in with the provided credentials on your TV, console, or mobile.",
-      "On the annual plan, verify access to the provided Hotmail inbox.",
-    ],
-    warrantyTerms:
-      "1-Month Profile: 7-day warranty. 12-Month Account: verify on delivery (24h).",
-  },
-  "canva-pro-edu": {
-    name: "Canva Pro Edu (On your email)",
-    platformBadge: "1-Year Warranty",
-    shortDescription:
-      "Direct activation by invite on your own email. Only product with a Full 1-Year Warranty.",
-    description:
-      "Unlock millions of premium templates, background remover, brand kit, and AI tools directly on your personal Canva account.",
-    activationSteps: [
-      "Share your Canva email with us when confirming on WhatsApp.",
-      "Accept the email invite and unlock all Pro features instantly.",
-    ],
-    warrantyTerms:
-      "Only product with a Full 1-Year Warranty (applies to both the 1-year and 2-year plans).",
+    warrantyTerms: "7-day warranty when using only your assigned profile.",
   },
   "capcut-pro-1-mes": {
-    name: "CapCut Pro Individual — 1 Month",
-    platformBadge: "Pro Editing",
+    name: "CapCut Pro 1 Month — Individual Account",
+    platformBadge: "Video Editing",
     shortDescription:
-      "All Pro features, AI effects, and watermark-free exports (29-30 days) on up to 2 devices.",
+      "Individual CapCut Pro account for 29-30 days with email & password access. Max 2 devices.",
     description:
-      "Edit pro videos for TikTok, Reels, and YouTube with transitions, auto captions, and Pro effects without watermarks.",
+      "Unlock all CapCut Pro features, watermark-free exports, and premium effects for 29-30 days. Includes CapCut & email credentials for up to 2 devices.",
     activationSteps: [
-      "Sign in with the provided CapCut email and password (email password included).",
-      "Use on a maximum of 2 devices to keep your warranty valid.",
+      "Receive the email, CapCut password, and email password.",
+      "Sign in to CapCut and confirm Pro status.",
+      "Do not sign in on more than 2 devices.",
     ],
-    warrantyTerms: "7-day warranty respecting the 2-device limit.",
-  },
-  "adobe-creative-cloud": {
-    name: "Adobe Creative Cloud & Express",
-    platformBadge: "Official Adobe",
-    shortDescription:
-      "From Adobe Express to Creative Cloud All Apps (20 apps + 4,000 AI credits) in 1, 4 & 12-month plans.",
-    description:
-      "The global standard for design, photo, and video: Photoshop, Illustrator, Premiere Pro, After Effects, Firefly AI, and Adobe Express.",
-    activationSteps: [
-      "Creative Cloud 1 Month (Global Key): redeem at redeem.adobe.com on a fresh personal account with no prior cracked installs (1 active PC at a time).",
-      "Adobe Express / CC 4M & 12M: follow the credentials or link delivered with your order.",
-    ],
-    warrantyTerms:
-      "Express 4M/12M & CC 12M: 7-day warranty. Creative Cloud 1M & Pro 4M: 24-hour activation warranty.",
-  },
-  "figma-education-2-anos": {
-    name: "Figma Education — 2 Years",
-    platformBadge: "UI/UX Pro",
-    shortDescription:
-      "Unlimited projects and files with Pro/Education features for 2 years + Outlook email access.",
-    description:
-      "Design interfaces, prototypes, and design systems with unlimited files and editors for 2 full years.",
-    activationSteps: [
-      "Sign in to Figma and Outlook with the same provided credentials.",
-      "Enable two-factor authentication (2FA) after your first login.",
-    ],
-    warrantyTerms: "7-day warranty.",
-  },
-  "picsart-pro-6-meses": {
-    name: "Picsart Pro — 6 Months",
-    platformBadge: "AI Design",
-    shortDescription:
-      "6-month global digital key with 200 monthly AI credits, no card required.",
-    description:
-      "Fast photo editing, social media design, and generative AI tools with 200 monthly credits.",
-    activationSteps: [
-      "Redeem your global digital key within 48 hours of purchase.",
-      "No bank card required.",
-    ],
-    warrantyTerms: "7-day warranty.",
-  },
-  "coursera-premium-org": {
-    name: "Coursera Premium Org — 12 Months",
-    platformBadge: "Certificates",
-    shortDescription:
-      "12-month access to official courses and free verified certificates in your own name.",
-    description:
-      "Learn from top universities and companies while earning verified certificates in your full name for an entire year.",
-    activationSteps: [
-      "Sign in with the provided email, password, and 2FA code.",
-      "Link your personal Gmail and change password/2FA on login (do not change the primary email).",
-    ],
-    warrantyTerms: "24-hour warranty for login and setup verification.",
+    warrantyTerms: "7-day warranty within the 2-device limit.",
   },
   "duolingo-super-2-meses": {
-    name: "Duolingo Super — 2 Months",
+    name: "Duolingo Super 2 Months — Redeem Link",
     platformBadge: "Languages",
     shortDescription:
-      "Direct activation on your account with no card: unlimited hearts, reviews, and zero ads.",
+      "Redeem link to activate Duolingo Super for 2 months on your own account with no card.",
     description:
-      "Accelerate your language learning with Duolingo Super directly on your personal account.",
+      "Activate Duolingo Super directly on your personal account without a card. Enjoy ad-free lessons, unlimited hearts, and personalized practice.",
     activationSteps: [
-      "Redeem the promo code or link following the quick guide (no card required).",
-      "If region-locked, temporarily use an India VPN only to claim.",
+      "Sign in to your Duolingo account in the browser and leave it open.",
+      "Open the delivered link in another tab and click 'Claim Offer'.",
+      "If region-locked, temporarily use an India VPN in Chrome and retry.",
     ],
-    warrantyTerms: "24h redemption / 7-day warranty.",
+    warrantyTerms: "7-day warranty for proper redemption and activation.",
   },
-  "nordvpn-premium-1-mes": {
-    name: "NordVPN Premium — 1 Month",
-    platformBadge: "Cybersecurity",
+  "amazon-prime-video-6-meses": {
+    name: "Amazon Prime Video 6 Months — Private Account",
+    platformBadge: "Streaming",
     shortDescription:
-      "30-day private individual subscription (1 user per account, top speed and privacy).",
+      "Private Amazon Prime Video account for 6 months with Outlook access. Do not change email.",
     description:
-      "Protect your connection with advanced encryption and access thousands of high-speed global servers with zero logs.",
+      "Stream movies and series on Amazon Prime Video for 6 months on a private account. Same credentials work for Prime Video and Outlook.",
     activationSteps: [
-      "Download the official NordVPN app on your device.",
-      "Sign in with the provided private credentials.",
+      "Receive the email and password.",
+      "Sign in to Prime Video and verify the active subscription.",
+      "Use the same credentials on Outlook if needed; do not change the email.",
+    ],
+    warrantyTerms: "7-day warranty provided the account email is not changed.",
+  },
+  "coursera-premium-org-12-meses": {
+    name: "Coursera Premium Org+ 12 Months — Ready Account",
+    platformBadge: "Education",
+    shortDescription:
+      "12-month Coursera Premium Org+ account with courses and certificates in your own name.",
+    description:
+      "We deliver email, password, and 2FA key for a 12-month Coursera Premium Org+ account. Earn verified certificates in your own name.",
+    activationSteps: [
+      "Receive the email, password, 2FA key, and login link.",
+      "Generate your 2FA code using any standard TOTP tool (e.g. 2fa.live).",
+      "Link your personal Gmail, change password, and set your own 2FA (keep primary email unchanged).",
+    ],
+    warrantyTerms: "24-hour warranty for initial login and Org+ verification.",
+  },
+  "surfshark-vpn-2-meses": {
+    name: "Surfshark VPN Premium 2 Months",
+    platformBadge: "VPN · Security",
+    shortDescription:
+      "Surfshark VPN Premium account for 2 months across 15-20 devices and 100+ countries.",
+    description:
+      "Browse privately and securely with Surfshark VPN Premium for 2 months on 15 to 20 devices with servers in 100+ countries.",
+    activationSteps: [
+      "Receive the Surfshark email and password.",
+      "Sign in and verify Premium status.",
+      "Pick any server and connect (max 20 devices).",
+    ],
+    warrantyTerms: "7-day warranty within the 20-device limit.",
+  },
+  "grok-plus-1-mes": {
+    name: "Grok Plus 1 Month — Private Account",
+    platformBadge: "AI · xAI",
+    shortDescription:
+      "Private Grok Plus account for 1 month with Grok Chat, voice, Imagine, Build, and API.",
+    description:
+      "Access Grok Plus for 1 full month on a private account including Chat, Voice, Imagine, Build, and API usage.",
+    activationSteps: [
+      "Sign in with the provided email and password.",
+      "Only password changes are permitted; do not alter email, username, or linked X account.",
+    ],
+    warrantyTerms: "24-hour warranty following account rules.",
+  },
+  "adobe-express-12-meses": {
+    name: "Adobe Express Premium 12 Months — Redeem Link",
+    platformBadge: "Design · Adobe",
+    shortDescription:
+      "Redeem link for 12 months of Adobe Express Premium on your own account, no card needed.",
+    description:
+      "Activate 12 months of Adobe Express Premium directly on your personal account via official redeem link with no card required.",
+    activationSteps: [
+      "Open the delivered redeem link and sign in with your target email.",
+      "Verify 12 months of Premium are active.",
+      "If a region error appears, use an India VPN and reload the link.",
+    ],
+    warrantyTerms: "7-day warranty for redemption and activation.",
+  },
+  "chatgpt-go-3-meses": {
+    name: "ChatGPT Go 3 Months — Ready Account",
+    platformBadge: "AI · OpenAI",
+    shortDescription:
+      "Ready-to-use account with ChatGPT Go active for 3 months, updatable password & 2FA.",
+    description:
+      "We deliver email, password, and 2FA for a 3-month ChatGPT Go account. Update password and 2FA upon login to secure your access.",
+    activationSteps: [
+      "Sign in to ChatGPT with the provided email, password, and 2FA.",
+      "Verify ChatGPT Go is active and update your password & 2FA.",
+    ],
+    warrantyTerms: "7-day warranty from delivery.",
+  },
+  "grok-cursor-premium-14-dias": {
+    name: "Grok + Cursor Premium 14 Days — Personal Account",
+    platformBadge: "AI · Coding",
+    shortDescription:
+      "Personal account combining Grok and Cursor Premium for 14 days. Web usage recommended.",
+    description:
+      "Combined access to Grok and Cursor Premium for 14 days on a personal account. Web versions recommended for images and video.",
+    activationSteps: [
+      "Sign in to Grok and Cursor web with the provided email and password.",
+      "Only password changes are allowed; do not cancel the subscription or change email.",
+    ],
+    warrantyTerms: "24-hour replacement warranty.",
+  },
+  "grok-plus-cursor-1-mes": {
+    name: "Grok Plus + Cursor 1 Month — Personal Account",
+    platformBadge: "AI · Coding",
+    shortDescription:
+      "Personal account with Grok Plus (Chat, voice, Imagine, Build) + Cursor for 1 month.",
+    description:
+      "Get Grok Plus and Cursor together for 1 full month on a personal account.",
+    activationSteps: [
+      "Sign in to Grok and Cursor to verify both accesses.",
+      "Only password changes are allowed; keep email and linked logins intact.",
+    ],
+    warrantyTerms: "24-hour warranty following usage rules.",
+  },
+  "canva-business-3-meses": {
+    name: "Canva Business 3 Months — Individual Coupon",
+    platformBadge: "Graphic Design",
+    shortDescription:
+      "Individual coupon code to activate Canva Business for 3 months on your own account (card required).",
+    description:
+      "Official coupon code to activate Canva Business for 3 months on your own Canva account. Canva will ask for a card during activation.",
+    activationSteps: [
+      "Sign in to your Canva account and enter the delivered code.",
+      "Add a card when prompted by Canva to complete the 3-month activation.",
+    ],
+    warrantyTerms: "7-day warranty on the activation coupon.",
+  },
+  "elevenreader-ultra-12-meses": {
+    name: "ElevenReader Ultra 12 Months — Global Digital Key",
+    platformBadge: "AI · Voice",
+    shortDescription:
+      "Global digital key for 12 months of ElevenReader Ultra. Listen to PDFs, books & articles.",
+    description:
+      "Global key to activate ElevenReader Ultra for 12 months. Redeem within 7 days of purchase.",
+    activationSteps: [
+      "Visit https://elevenreader.io/partner/telekom?a=en and enter your key.",
+      "Complete activation within 7 days and verify Ultra status.",
+    ],
+    warrantyTerms: "7-day warranty for global key redemption.",
+  },
+  "picsart-pro-6-meses": {
+    name: "Picsart Pro 6 Months — Global Digital Key",
+    platformBadge: "Photo Editing",
+    shortDescription:
+      "Global key for 6 months of Picsart Pro with 200 monthly AI credits. Redeem within 48h.",
+    description:
+      "Global digital key for 6 months of Picsart Pro plus 200 monthly AI credits. Must be redeemed within 48 hours of purchase.",
+    activationSteps: [
+      "Visit https://picsart.com/magenta-moments/ and enter your key within 48h.",
+      "Complete the steps and verify Pro + AI credits.",
+    ],
+    warrantyTerms: "7-day warranty (must redeem within 48 hours).",
+  },
+  "ilovepdf-premium-1-ano": {
+    name: "iLovePDF Premium 1 Year — Ready Account",
+    platformBadge: "Productivity",
+    shortDescription:
+      "Ready 1-year iLovePDF Premium account. Change password, link Google, or add 2FA.",
+    description:
+      "1-year iLovePDF Premium account to merge, split, compress, and convert PDFs without limits.",
+    activationSteps: [
+      "Sign in with the provided email and password.",
+      "Change password, link Google, or enable 2FA as desired.",
+    ],
+    warrantyTerms: "7-day warranty from delivery.",
+  },
+  "youtube-premium-familiar-1-mes": {
+    name: "YouTube Premium Family 1 Month — On Your Gmail",
+    platformBadge: "YouTube + Music",
+    shortDescription:
+      "1-month YouTube Premium activated on your own Gmail via family group (within 24h).",
+    description:
+      "Ad-free YouTube and YouTube Music on your own Gmail for 1 month via family invite. Non-renewable on the same Gmail.",
+    activationSteps: [
+      "Send us your Gmail on WhatsApp when ordering.",
+      "Wait up to 24h for the invite and accept it in your Gmail or at g.co/yourfamily.",
+      "If a country error appears, close your Google payments profile and retry.",
+    ],
+    warrantyTerms: "7-day warranty. 1-month plan is not renewable on the same Gmail.",
+  },
+  "youtube-premium-familiar-3-meses": {
+    name: "YouTube Premium Family 3 Months — On Your Gmail",
+    platformBadge: "YouTube + Music",
+    shortDescription:
+      "3 months of YouTube Premium on your own Gmail. Fast invite in 5-15 minutes.",
+    description:
+      "YouTube Premium on your own Gmail for 3 months via monthly family group invites.",
+    activationSteps: [
+      "Send your Gmail (same email used for all 3 months).",
+      "Accept the invite at g.co/yourfamily within 5-15 minutes.",
+      "Each month, leave the old group only after receiving the new invite.",
+    ],
+    warrantyTerms: "7-day warranty keeping the same Gmail.",
+  },
+  "youtube-premium-familiar-6-meses": {
+    name: "YouTube Premium Family 6 Months — On Your Gmail",
+    platformBadge: "YouTube + Music",
+    shortDescription:
+      "6 months of YouTube Premium on your own Gmail with monthly family renewal.",
+    description:
+      "6 months of ad-free YouTube & YouTube Music on your own Gmail.",
+    activationSteps: [
+      "Send your Gmail (same email used for 6 months).",
+      "Accept the invite at g.co/yourfamily (5-15 mins).",
+      "Wait for each monthly invite before leaving the previous group.",
+    ],
+    warrantyTerms: "7-day warranty following family group guidelines.",
+  },
+  "youtube-premium-familiar-1-ano": {
+    name: "YouTube Premium Family 1 Year — On Your Gmail",
+    platformBadge: "YouTube + Music",
+    shortDescription:
+      "Full 1-year YouTube Premium on your own Gmail with direct BillCodex support.",
+    description:
+      "12 months of YouTube Premium and YouTube Music on your personal Gmail.",
+    activationSteps: [
+      "Send your Gmail (same email used all year).",
+      "Accept the invite at g.co/yourfamily within 5-15 minutes.",
+      "Follow monthly group switch instructions when notified.",
+    ],
+    warrantyTerms: "7-day warranty following family group guidelines.",
+  },
+  "notion-plus-education-1-ano": {
+    name: "Notion Plus Education 1 Year — Ready Account",
+    platformBadge: "Productivity",
+    shortDescription:
+      "1-year Notion Plus Education account with Hotmail included. Email can be changed.",
+    description:
+      "Includes Hotmail and Notion credentials for 1 year of Notion Plus Education.",
+    activationSteps: [
+      "Sign in to outlook.com first, then sign in to Notion.",
+      "Verify Plus Education is active and secure your account.",
+    ],
+    warrantyTerms: "7-day warranty from delivery.",
+  },
+  "notion-plus-education-2-anos": {
+    name: "Notion Plus Education 2 Years — Ready Account",
+    platformBadge: "Productivity",
+    shortDescription:
+      "2-year Notion Plus Education account with 2FA. Do not delete the workspace or change email.",
+    description:
+      "2-year Notion Plus Education account with email, password, and 2FA.",
+    activationSteps: [
+      "Sign in to Notion with the provided credentials and 2FA code.",
+      "You may change password, but do not change email/2FA or delete the active workspace.",
+    ],
+    warrantyTerms: "7-day warranty keeping workspace and email intact.",
+  },
+  "hbo-max-estandar-1-mes": {
+    name: "HBO Max Standard 1 Month — Profile",
+    platformBadge: "Streaming",
+    shortDescription:
+      "1-month HBO Max Standard profile with instant delivery and renewal option.",
+    description:
+      "Watch series and movies on HBO Max Standard for 1 month on your assigned profile.",
+    activationSteps: [
+      "Sign in with the delivered credentials and select only your assigned profile.",
+      "Contact us before the month ends if you wish to renew.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "hbo-max-platino-1-mes": {
+    name: "HBO Max Platinum 1 Month — Profile",
+    platformBadge: "4K · Platinum",
+    shortDescription:
+      "1-month HBO Max Platinum profile in top quality with instant delivery.",
+    description:
+      "Enjoy HBO Max Platinum for 1 month on your assigned profile.",
+    activationSteps: [
+      "Sign in and select only your assigned profile.",
+      "Verify playback upon delivery.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "disney-plus-sin-espn-1-mes": {
+    name: "Disney+ Premium (No ESPN) 1 Month — Profile",
+    platformBadge: "Streaming",
+    shortDescription:
+      "1-month Disney+ Premium profile (without ESPN). Disney, Pixar, Marvel & Star Wars.",
+    description:
+      "Access Disney+ Premium (no ESPN) for 1 month on your assigned profile.",
+    activationSteps: [
+      "Sign in with the delivered credentials and choose only your profile.",
+      "Verify playback right away.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "prime-video-1-mes-perfil": {
+    name: "Prime Video 1 Month — Non-Renewable Profile",
+    platformBadge: "Streaming",
+    shortDescription:
+      "Budget 1-month Prime Video profile (non-renewable at the end of the month).",
+    description:
+      "1-month Amazon Prime Video profile at an unbeatable price (non-renewable).",
+    activationSteps: [
+      "Sign in and select only your assigned profile.",
+      "Note that this profile cannot be renewed after 1 month.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "paramount-plus-1-mes": {
+    name: "Paramount+ Premium 1 Month — Profile",
+    platformBadge: "Streaming",
+    shortDescription:
+      "1-month Paramount+ Premium profile with instant delivery and renewal option.",
+    description:
+      "Stream Paramount+ Premium for 1 month on your assigned profile.",
+    activationSteps: [
+      "Sign in and select only your assigned profile.",
+      "Verify playback upon delivery.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "paramount-plus-3-meses": {
+    name: "Paramount+ Premium 3 Months — Profile",
+    platformBadge: "Streaming",
+    shortDescription:
+      "3-month Paramount+ Premium profile with instant delivery and quarterly savings.",
+    description:
+      "3 continuous months of Paramount+ Premium on your assigned profile.",
+    activationSteps: [
+      "Sign in and select only your assigned profile.",
+      "Verify playback upon delivery.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "apple-tv-mls-f1-1-mes-perfil": {
+    name: "Apple TV+ with MLS & F1 1 Month — Profile",
+    platformBadge: "Apple TV+ · Sports",
+    shortDescription:
+      "1-month Apple TV+ profile including MLS and Formula 1. Instant delivery.",
+    description:
+      "Watch Apple Originals, MLS, and F1 on Apple TV+ for 1 month on your assigned profile.",
+    activationSteps: [
+      "Sign in and select only your assigned profile.",
+      "Verify playback upon delivery.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "apple-tv-mls-f1-3-meses-perfil": {
+    name: "Apple TV+ with MLS & F1 3 Months — Profile",
+    platformBadge: "Apple TV+ · Sports",
+    shortDescription:
+      "3-month Apple TV+ profile including MLS and F1. Instant delivery.",
+    description:
+      "3 months of Apple TV+ with MLS & F1 on your assigned profile.",
+    activationSteps: [
+      "Sign in and select only your assigned profile.",
+      "Verify playback upon delivery.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "apple-tv-mls-f1-1-mes-completa": {
+    name: "Apple TV+ with MLS & F1 1 Month — Full Account",
+    platformBadge: "Apple TV+ · Full Account",
+    shortDescription:
+      "1-month full Apple TV+ account with MLS and F1 included. Instant delivery.",
+    description:
+      "Full Apple TV+ account with MLS and Formula 1 for 1 month.",
+    activationSteps: [
+      "Sign in with the full account credentials and verify active status.",
     ],
     warrantyTerms: "7-day warranty.",
+  },
+  "apple-tv-mls-f1-3-meses-completa": {
+    name: "Apple TV+ with MLS & F1 3 Months — Full Account",
+    platformBadge: "Apple TV+ · Full Account",
+    shortDescription:
+      "3-month full Apple TV+ account with MLS and F1 included. Instant delivery.",
+    description:
+      "Full Apple TV+ account with MLS & F1 for 3 continuous months.",
+    activationSteps: [
+      "Sign in with the full account credentials and save them safely.",
+    ],
+    warrantyTerms: "7-day warranty.",
+  },
+  "vix-premium-1-mes": {
+    name: "ViX Premium 1 Month — Profile",
+    platformBadge: "Streaming",
+    shortDescription:
+      "1-month ViX Premium profile with series, movies, novellas, and live sports.",
+    description:
+      "Enjoy ViX Premium in Spanish for 1 month on your assigned profile.",
+    activationSteps: [
+      "Sign in and select only your assigned profile.",
+      "Verify playback right away.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "vix-premium-3-meses": {
+    name: "ViX Premium 3 Months — Profile",
+    platformBadge: "Streaming",
+    shortDescription:
+      "3-month ViX Premium profile with instant delivery and quarterly savings.",
+    description:
+      "3 continuous months of ViX Premium on your assigned profile.",
+    activationSteps: [
+      "Sign in and select only your assigned profile.",
+      "Verify playback right away.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "viki-rakuten-1-mes": {
+    name: "Viki Rakuten 1 Month — Shared Account",
+    platformBadge: "K-Dramas & Asia",
+    shortDescription:
+      "1-month shared Viki Rakuten account for Asian dramas and shows in HD.",
+    description:
+      "Shared Viki Rakuten account for 1 month. Do not change passwords or settings.",
+    activationSteps: [
+      "Sign in with the shared account credentials.",
+      "Do not modify the password or account details.",
+    ],
+    warrantyTerms: "3-day warranty following shared account rules.",
+  },
+  "viki-rakuten-3-meses": {
+    name: "Viki Rakuten 3 Months — Shared Account",
+    platformBadge: "K-Dramas & Asia",
+    shortDescription:
+      "3-month shared Viki Rakuten account for Asian dramas and premieres.",
+    description:
+      "3 months of Viki Rakuten on a shared account. Do not modify credentials.",
+    activationSteps: [
+      "Sign in with the shared account credentials.",
+      "Do not modify password or account details.",
+    ],
+    warrantyTerms: "3-day warranty following shared account rules.",
+  },
+  "peacock-ip-usa-3-meses-perfil": {
+    name: "Peacock IP USA 3 Months — Profile",
+    platformBadge: "Streaming · IP USA",
+    shortDescription:
+      "3-month Peacock IP USA profile. Follow the included USA IP connection steps.",
+    description:
+      "Peacock IP USA profile for 3 months. Follow the delivered USA IP instructions to sign in.",
+    activationSteps: [
+      "Sign in using your assigned profile following the IP USA instructions.",
+      "Verify playback upon delivery.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "peacock-ip-usa-6-meses-perfil": {
+    name: "Peacock IP USA 6 Months — Profile",
+    platformBadge: "Streaming · IP USA",
+    shortDescription:
+      "6-month Peacock IP USA profile following USA IP access guidelines.",
+    description:
+      "6 continuous months of Peacock IP USA on your assigned profile.",
+    activationSteps: [
+      "Sign in using your assigned profile following the IP USA instructions.",
+      "Verify playback upon delivery.",
+    ],
+    warrantyTerms: "7-day warranty using only your assigned profile.",
+  },
+  "peacock-ip-usa-12-meses-completa": {
+    name: "Peacock IP USA 12 Months — Full Account",
+    platformBadge: "Streaming · IP USA",
+    shortDescription:
+      "12-month full Peacock IP USA account. Complete annual US catalog access.",
+    description:
+      "Full Peacock IP USA account for 12 months.",
+    activationSteps: [
+      "Sign in with the full account credentials following the IP USA instructions.",
+    ],
+    warrantyTerms: "7-day warranty.",
+  },
+  "capcut-ultra-1-mes": {
+    name: "CapCut Ultra 1 Month — Private Account (53,000 AI Credits)",
+    platformBadge: "Video Editing · AI",
+    shortDescription:
+      "Private CapCut Ultra account for 29-30 days with 53,000 AI credits. Email & password changeable.",
+    description:
+      "Private CapCut Ultra account for 29-30 days loaded with 53,000 AI credits. You can change both email and password to your own.",
+    activationSteps: [
+      "Sign in to CapCut and verify Ultra + 53,000 AI credits are active.",
+      "Change email and password to your own and save them safely.",
+    ],
+    warrantyTerms: "7-day warranty for initial Ultra & 53,000 AI credit verification.",
+  },
+  "chatgpt-plus-compartido": {
+    name: "ChatGPT Plus Shared — Shared Account",
+    platformBadge: "AI · Budget",
+    shortDescription:
+      "Budget ChatGPT Plus shared account with quick WhatsApp code support on login.",
+    description:
+      "Shared ChatGPT Plus account. If prompted for a login verification code, send us a clear screenshot on WhatsApp and we will provide the code.",
+    activationSteps: [
+      "Sign in with the shared email and password.",
+      "If a verification code is requested, send a clear screenshot on WhatsApp.",
+      "Do not change email or password since this is a shared account.",
+    ],
+    warrantyTerms: "3-day warranty provided email/password are not altered.",
   },
 };
 
@@ -298,34 +659,32 @@ export function translateVariantName(
 ): string {
   if (lang === "es") return name;
   return name
-    .replace(/Cuenta Privada Completa/g, "Full Private Account")
+    .replace(/Cuenta Privada 53K IA/g, "Private Account 53K AI")
     .replace(/Cuenta Privada/g, "Private Account")
     .replace(/Cuenta Compartida/g, "Shared Account")
     .replace(/Cuenta Individual/g, "Individual Account")
     .replace(/Cuenta Completa/g, "Full Account")
+    .replace(/Cuenta Personal/g, "Personal Account")
     .replace(/Cuenta Lista/g, "Ready Account")
-    .replace(/Perfil Privado/g, "Private Profile")
-    .replace(/1 Espacio en tu Correo/g, "1 Seat on your Email")
-    .replace(/5 Espacios/g, "5 Seats")
-    .replace(/En tu propio Gmail/g, "On your own Gmail")
-    .replace(/En tu cuenta, SIN tarjeta/g, "On your account, NO card")
-    .replace(/En tu cuenta/g, "On your account")
-    .replace(/Requiere tarjeta/g, "Card required")
-    .replace(/Invitación a tu correo/g, "Invite to your email")
-    .replace(/Clave\/Enlace Global/g, "Global Key/Link")
-    .replace(/Clave Digital Global/g, "Global Digital Key")
+    .replace(/Cuenta Org\+/g, "Org+ Account")
+    .replace(/Educación Superior/g, "Higher Education")
+    .replace(/Perfil Privado 4K/g, "4K Private Profile")
+    .replace(/Perfil No Renovable/g, "Non-Renewable Profile")
+    .replace(/Perfil Estándar/g, "Standard Profile")
+    .replace(/Perfil Platino/g, "Platinum Profile")
+    .replace(/Perfil \(Sin ESPN\)/g, "Profile (No ESPN)")
+    .replace(/Perfil IP USA/g, "IP USA Profile")
+    .replace(/Perfil/g, "Profile")
+    .replace(/Acceso Completo/g, "Full Access")
+    .replace(/Enlace en tu Cuenta/g, "Link on your Account")
+    .replace(/Enlace de Canje/g, "Redeem Link")
+    .replace(/En tu Gmail/g, "On your Gmail")
+    .replace(/Cupón Individual/g, "Individual Coupon")
     .replace(/Clave Global/g, "Global Key")
-    .replace(/Cupón Oficial/g, "Official Coupon")
-    .replace(/Código \/ Enlace Promo/g, "Promo Code / Link")
-    .replace(/Licencia De Por Vida \(Pago Único\)/g, "Lifetime License (One-Time)")
-    .replace(/Tokens sin vencimiento/g, "Non-expiring tokens")
-    .replace(/Renovable/g, "Renewable")
-    .replace(/Acceso (\d+) Días \(Cuenta\)/g, "$1-Day Access (Account)")
+    .replace(/Sin Vencimiento/g, "Non-Expiring")
     .replace(/(\d+) Meses/g, "$1 Months")
     .replace(/(\d+) Mes/g, "$1 Month")
     .replace(/(\d+) Años/g, "$1 Years")
     .replace(/(\d+) Año/g, "$1 Year")
-    .replace(/(\d+) Días/g, "$1 Days")
-    .replace(/Plan /g, "Plan ")
-    .replace(/Cuenta /g, "Account ");
+    .replace(/(\d+) Días/g, "$1 Days");
 }

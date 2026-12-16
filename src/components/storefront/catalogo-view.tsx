@@ -1,5 +1,6 @@
 "use client";
 
+import * as React from "react";
 import Link from "next/link";
 import { Search, SlidersHorizontal, X } from "lucide-react";
 import {
@@ -38,6 +39,32 @@ export function CatalogoView({
 }: CatalogoViewProps) {
   const lang = useLanguageStore((s) => s.lang);
   const isEn = lang === "en";
+  const [searchQuery, setSearchQuery] = React.useState(qRaw);
+
+  React.useEffect(() => {
+    setSearchQuery(qRaw);
+  }, [qRaw]);
+
+  const normalizedQuery = React.useMemo(
+    () =>
+      searchQuery
+        .trim()
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, ""),
+    [searchQuery]
+  );
+
+  const visibleCards = React.useMemo(() => {
+    if (!normalizedQuery) return cards;
+    return cards.filter((p) => {
+      const haystack = `${p.name} ${p.shortDescription} ${p.categoryName} ${p.platformBadge ?? ""}`
+        .toLowerCase()
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "");
+      return haystack.includes(normalizedQuery);
+    });
+  }, [cards, normalizedQuery]);
 
   const buildFilterUrl = (overrides: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
@@ -71,12 +98,12 @@ export function CatalogoView({
               {isEn ? "Digital Catalog" : "Catálogo Digital"}
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              {cards.length}{" "}
+              {visibleCards.length}{" "}
               {isEn
-                ? cards.length === 1
+                ? visibleCards.length === 1
                   ? "product available with guaranteed delivery."
                   : "products available with guaranteed delivery."
-                : cards.length === 1
+                : visibleCards.length === 1
                   ? "producto disponible con entrega garantizada."
                   : "productos disponibles con entrega garantizada."}
             </p>
@@ -85,6 +112,9 @@ export function CatalogoView({
           <form
             action="/catalogo"
             method="GET"
+            onSubmit={(e) => {
+              e.preventDefault();
+            }}
             className="flex w-full md:max-w-sm gap-2"
           >
             {categoriaSlug && (
@@ -95,10 +125,21 @@ export function CatalogoView({
               <input
                 type="text"
                 name="q"
-                defaultValue={qRaw}
-                placeholder={isEn ? "Filter by name..." : "Filtrar por nombre..."}
-                className="h-10 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] pl-10 pr-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#739AF9] focus:outline-none"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={isEn ? "Search tool in real time..." : "Buscar herramienta en tiempo real..."}
+                className="h-10 w-full rounded-full border border-[var(--border-subtle)] bg-[var(--surface)] pl-10 pr-9 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#739AF9] focus:outline-none"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label={isEn ? "Clear search" : "Limpiar búsqueda"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
+                >
+                  <X className="h-4 w-4" />
+                </button>
+              )}
             </div>
             <Button type="submit" variant="outline" size="default">
               {isEn ? "Search" : "Buscar"}
@@ -244,7 +285,7 @@ export function CatalogoView({
             ))}
           </div>
 
-          {cards.length === 0 ? (
+          {visibleCards.length === 0 ? (
             <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-12 text-center">
               <p className="text-base font-medium text-[var(--text-primary)]">
                 {isEn
@@ -256,7 +297,13 @@ export function CatalogoView({
                   ? "Try clearing your search or choosing another category."
                   : "Prueba limpiar la búsqueda o seleccionar otra categoría."}
               </p>
-              <Button variant="outline" size="sm" className="mt-5" asChild>
+              <Button
+                variant="outline"
+                size="sm"
+                className="mt-5"
+                onClick={() => setSearchQuery("")}
+                asChild
+              >
                 <Link href="/catalogo">
                   {isEn ? "Reset catalog" : "Restablecer catálogo"}
                 </Link>
@@ -264,7 +311,7 @@ export function CatalogoView({
             </div>
           ) : (
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {cards.map((product) => (
+              {visibleCards.map((product) => (
                 <ProductCard key={product.id} product={product} />
               ))}
             </div>

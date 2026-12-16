@@ -1,34 +1,53 @@
+import type { Metadata } from "next";
 import Link from "next/link";
-import { redirect } from "next/navigation";
-import { LogOut } from "lucide-react";
+import { LogOut, Shield } from "lucide-react";
 import { auth, signOut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { getPaymentProofSignedUrl } from "@/lib/supabase-admin";
-import { formatShortDate } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
+import { AdminLoginForm } from "@/components/admin/admin-login-form";
 import {
   AdminTabsClient,
-  type AdminOrderRow,
   type AdminProductRow,
   type AdminHeroSlideRow,
 } from "@/components/admin/admin-tabs-client";
 
+export const metadata: Metadata = {
+  title: "Acceso Privado",
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
+
 export const dynamic = "force-dynamic";
 
-export default async function AdminDashboardPage() {
+export default async function EdisonviAdminPage() {
   const session = await auth();
   const role = (session?.user as { role?: string } | undefined)?.role;
 
   if (!session?.user?.id || role !== "ADMIN") {
-    redirect("/admin/login");
+    return (
+      <div className="mx-auto flex min-h-[75vh] max-w-md items-center px-4 py-16">
+        <div className="w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] p-7 shadow-2xl">
+          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-[#739AF9]">
+            <Shield className="h-3.5 w-3.5" />
+            Acceso Restringido
+          </div>
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+            Panel Administrativo
+          </h1>
+          <p className="mt-1 text-xs text-[var(--text-secondary)]">
+            Uso exclusivo para administración de BillCodex.
+          </p>
+
+          <AdminLoginForm />
+        </div>
+      </div>
+    );
   }
 
-  const [orders, productsRaw, categories, slidesRaw, couponsRaw] =
+  const [productsRaw, categories, slidesRaw, couponsRaw] =
     await Promise.all([
-      prisma.order.findMany({
-        orderBy: { createdAt: "desc" },
-        take: 25,
-      }),
       prisma.product.findMany({
         orderBy: { createdAt: "desc" },
         include: {
@@ -36,9 +55,6 @@ export default async function AdminDashboardPage() {
           variants: {
             where: { isActive: true },
             orderBy: { sortOrder: "asc" },
-            include: {
-              _count: { select: { inventory: { where: { isSold: false } } } },
-            },
           },
         },
       }),
@@ -56,32 +72,6 @@ export default async function AdminDashboardPage() {
       }),
     ]);
 
-  const orderRows: AdminOrderRow[] = await Promise.all(
-    orders.map(async (order) => {
-      let signedProofUrl: string | null = null;
-      if (order.paymentProofUrl) {
-        try {
-          signedProofUrl = await getPaymentProofSignedUrl(
-            order.paymentProofUrl,
-            3600
-          );
-        } catch {
-          signedProofUrl = null;
-        }
-      }
-      return {
-        id: order.id,
-        orderNumber: order.orderNumber,
-        customerEmail: order.customerEmail,
-        paymentMethod: order.paymentMethod,
-        totalUsd: Number(order.total),
-        status: order.status,
-        createdAt: formatShortDate(order.createdAt),
-        signedProofUrl,
-      };
-    })
-  );
-
   const productRows: AdminProductRow[] = productsRaw.map((p) => ({
     id: p.id,
     name: p.name,
@@ -91,12 +81,18 @@ export default async function AdminDashboardPage() {
     shortDescription: p.shortDescription,
     description: p.description,
     imageUrl: p.images[0] ?? null,
+    bannerImage: p.bannerImage ?? null,
+    demoVideoUrl: p.demoVideoUrl ?? null,
+    demoVideoPosition: p.demoVideoPosition,
+    demoVideoSize: p.demoVideoSize,
+    demoVideoAlign: p.demoVideoAlign,
     deliveryType: p.deliveryType,
     warrantyDays: p.warrantyDays,
     warrantyTerms: p.warrantyTerms,
     platformBadge: p.platformBadge,
     isFeatured: p.isFeatured,
     isActive: p.isActive,
+    isOutOfStock: p.isOutOfStock,
     activationSteps: p.activationSteps,
     variants: p.variants.map((v) => ({
       id: v.id,
@@ -105,7 +101,6 @@ export default async function AdminDashboardPage() {
       durationDays: v.durationDays,
       price: Number(v.price),
       compareAtPrice: v.compareAtPrice ? Number(v.compareAtPrice) : null,
-      stockCount: v._count.inventory,
     })),
   }));
 
@@ -138,19 +133,6 @@ export default async function AdminDashboardPage() {
     isActive: c.isActive,
   }));
 
-  const completedRevenue = orders
-    .filter((o) => o.status === "COMPLETED")
-    .reduce((acc, o) => acc + Number(o.total), 0);
-
-  const pendingOrdersCount = orders.filter(
-    (o) => o.status === "PENDING" || o.status === "VERIFYING_PAYMENT"
-  ).length;
-
-  const lowStockCount = productRows
-    .filter((p) => p.deliveryType === "AUTO")
-    .flatMap((p) => p.variants)
-    .filter((v) => v.stockCount <= 2).length;
-
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 space-y-8">
       <div className="flex flex-col justify-between gap-4 border-b border-[var(--border-subtle)] pb-6 sm:flex-row sm:items-center">
@@ -169,7 +151,7 @@ export default async function AdminDashboardPage() {
           <form
             action={async () => {
               "use server";
-              await signOut({ redirectTo: "/" });
+              await signOut({ redirectTo: "/edisonvi" });
             }}
           >
             <Button type="submit" variant="ghost" size="sm">
@@ -181,14 +163,10 @@ export default async function AdminDashboardPage() {
       </div>
 
       <AdminTabsClient
-        orders={orderRows}
         products={productRows}
         categories={categories}
         slides={slideRows}
         coupons={couponRows}
-        completedRevenue={completedRevenue}
-        pendingOrdersCount={pendingOrdersCount}
-        lowStockCount={lowStockCount}
       />
     </div>
   );

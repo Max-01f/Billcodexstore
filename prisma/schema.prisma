@@ -181,9 +181,15 @@ model Product {
   shortDescription String       @db.VarChar(280)
   description      String       @db.Text
   images           String[]     @default([])
+  bannerImage      String?
+  demoVideoUrl      String?
+  demoVideoPosition String      @default("below-banner")
+  demoVideoSize     String      @default("medium")
+  demoVideoAlign    String      @default("center")
   categoryId       String
   isFeatured       Boolean      @default(false)
   isActive         Boolean      @default(true)
+  isOutOfStock     Boolean      @default(false)
   deliveryType     DeliveryType @default(AUTO)
   warrantyDays     Int          @default(1)
   activationSteps  String[]     @default([])

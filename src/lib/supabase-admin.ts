@@ -34,33 +34,3 @@ export async function uploadProductImage(
   const { data } = supabase.storage.from("products").getPublicUrl(path);
   return data.publicUrl;
 }
-
-export async function uploadPaymentProof(
-  fileBuffer: Buffer,
-  fileName: string,
-  contentType: string,
-  orderNumber: string
-) {
-  const supabase = getSupabaseAdmin();
-  const path = `proofs/${orderNumber}/${Date.now()}-${fileName}`;
-
-  const { error } = await supabase.storage
-    .from("payment-proofs")
-    .upload(path, fileBuffer, { contentType, upsert: false });
-
-  if (error) throw new Error(`Error uploading payment proof: ${error.message}`);
-  return path;
-}
-
-export async function getPaymentProofSignedUrl(
-  storagePath: string,
-  expiresInSeconds = 3600
-) {
-  const supabase = getSupabaseAdmin();
-  const { data, error } = await supabase.storage
-    .from("payment-proofs")
-    .createSignedUrl(storagePath, expiresInSeconds);
-
-  if (error) throw new Error(`Error generating signed URL: ${error.message}`);
-  return data.signedUrl;
-}

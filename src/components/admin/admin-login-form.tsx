@@ -31,7 +31,7 @@ export function AdminLoginForm() {
     }
 
     toast.success("Acceso autorizado");
-    router.push("/admin");
+    router.push("/edisonvi");
     router.refresh();
   };
 

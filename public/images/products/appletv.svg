@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="16" fill="#111113"/>
+  <path d="M27 21C29 18 32 16 34 14C34 17 33 20 31 22C29 24 26 24 27 21Z" fill="#FFFFFF"/>
+  <path d="M25 25C20 25 16 29 16 36C16 43 21 49 25 49C27 49 28 48 31 48C34 48 35 49 37 49C41 49 45 44 46 40C42 38 41 32 45 29C43 26 39 25 36 25C34 25 32 26 31 26C30 26 27 25 25 25Z" fill="#FFFFFF"/>
+  <text x="43" y="25" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="11" font-weight="700">tv+</text>
+</svg>

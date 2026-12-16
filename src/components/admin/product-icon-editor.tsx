@@ -17,8 +17,8 @@ import { toast } from "sonner";
 const QUICK_GALLERY = [
   { label: "ChatGPT", url: "/logos/chatgpt-plus.svg" },
   { label: "Gemini AI", url: "/images/products/gemini.png" },
-  { label: "ElevenReader", url: "/images/products/elevenreader.png" },
-  { label: "Audio Capture", url: "/images/products/audio-capture.png" },
+  { label: "ElevenLabs", url: "/images/products/elevenreader.png" },
+  { label: "ElevenReader", url: "/images/products/audio-capture.png" },
   { label: "Grok + Cursor", url: "/images/products/grok-cursor.png" },
   { label: "Muse AI", url: "/images/products/muse-ai.png" },
   { label: "Gamma Pro", url: "/images/products/gamma.png" },

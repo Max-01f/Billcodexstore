@@ -68,6 +68,7 @@ export default async function HomePage() {
       platformBadge: p.platformBadge,
       deliveryType: p.deliveryType,
       warrantyDays: p.warrantyDays,
+      isOutOfStock: p.isOutOfStock,
       categoryName: p.category.name,
       categorySlug: p.category.slug,
       defaultVariant: firstVariant

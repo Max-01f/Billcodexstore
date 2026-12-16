@@ -3,17 +3,11 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
-  DollarSign,
-  ShoppingCart,
-  AlertTriangle,
   Tag,
-  CheckCircle2,
-  ExternalLink,
   Plus,
   Pencil,
   Copy,
   Trash2,
-  KeyRound,
   Image as ImageIcon,
   Package,
   X,
@@ -25,28 +19,17 @@ import { Button } from "@/components/ui/button";
 import { ToolLogo } from "@/components/ui/tool-logo";
 import { ProductIconEditor } from "@/components/admin/product-icon-editor";
 import {
-  approveOrderAndDeliverAction,
-  addInventoryStockAction,
   createCouponAction,
   upsertProductAction,
   duplicateProductAction,
   deleteProductAction,
+  toggleProductStockAction,
   upsertHeroSlideAction,
   deleteHeroSlideAction,
   toggleHeroSlideActiveAction,
+  uploadPublicProductAssetAction,
 } from "@/actions/admin-actions";
 import { toast } from "sonner";
-
-export interface AdminOrderRow {
-  id: string;
-  orderNumber: string;
-  customerEmail: string;
-  paymentMethod: string;
-  totalUsd: number;
-  status: string;
-  createdAt: string;
-  signedProofUrl: string | null;
-}
 
 export interface AdminVariantRow {
   id: string;
@@ -55,7 +38,6 @@ export interface AdminVariantRow {
   durationDays: number;
   price: number;
   compareAtPrice: number | null;
-  stockCount: number;
 }
 
 export interface AdminProductRow {
@@ -67,12 +49,18 @@ export interface AdminProductRow {
   shortDescription: string;
   description: string;
   imageUrl: string | null;
+  bannerImage?: string | null;
+  demoVideoUrl?: string | null;
+  demoVideoPosition?: string;
+  demoVideoSize?: string;
+  demoVideoAlign?: string;
   deliveryType: "AUTO" | "MANUAL";
   warrantyDays: number;
   warrantyTerms: string | null;
   platformBadge: string | null;
   isFeatured: boolean;
   isActive: boolean;
+  isOutOfStock: boolean;
   activationSteps: string[];
   variants: AdminVariantRow[];
 }
@@ -112,30 +100,22 @@ export interface AdminCouponRow {
 }
 
 interface AdminTabsClientProps {
-  orders: AdminOrderRow[];
   products: AdminProductRow[];
   categories: AdminCategoryOption[];
   slides: AdminHeroSlideRow[];
   coupons: AdminCouponRow[];
-  completedRevenue: number;
-  pendingOrdersCount: number;
-  lowStockCount: number;
 }
 
-type AdminTab = "orders" | "products" | "carousel" | "vault";
+type AdminTab = "products" | "carousel" | "coupons";
 
 export function AdminTabsClient({
-  orders,
   products,
   categories,
   slides,
   coupons,
-  completedRevenue,
-  pendingOrdersCount,
-  lowStockCount,
 }: AdminTabsClientProps) {
   const router = useRouter();
-  const [tab, setTab] = React.useState<AdminTab>("orders");
+  const [tab, setTab] = React.useState<AdminTab>("products");
 
   // Estado del Editor de Producto
   const [editingProduct, setEditingProduct] =
@@ -148,12 +128,20 @@ export function AdminTabsClient({
   const [pShort, setPShort] = React.useState("");
   const [pDesc, setPDesc] = React.useState("");
   const [pImageUrl, setPImageUrl] = React.useState("");
+  const [pBannerImage, setPBannerImage] = React.useState("");
+  const [uploadingBanner, setUploadingBanner] = React.useState(false);
+  const [pDemoVideoUrl, setPDemoVideoUrl] = React.useState("");
+  const [pDemoVideoPos, setPDemoVideoPos] = React.useState("below-banner");
+  const [pDemoVideoSize, setPDemoVideoSize] = React.useState("medium");
+  const [pDemoVideoAlign, setPDemoVideoAlign] = React.useState("center");
+  const [uploadingVideo, setUploadingVideo] = React.useState(false);
   const [pDelivery, setPDelivery] = React.useState<"AUTO" | "MANUAL">("AUTO");
   const [pWarrantyDays, setPWarrantyDays] = React.useState(1);
   const [pWarrantyTerms, setPWarrantyTerms] = React.useState("");
   const [pBadge, setPBadge] = React.useState("");
   const [pFeatured, setPFeatured] = React.useState(true);
   const [pActive, setPActive] = React.useState(true);
+  const [pOutOfStock, setPOutOfStock] = React.useState(false);
   const [pSteps, setPSteps] = React.useState<string[]>([
     "Recibe tus credenciales en Mi Cuenta > Bóveda.",
   ]);
@@ -186,12 +174,18 @@ export function AdminTabsClient({
     setPShort("");
     setPDesc("");
     setPImageUrl("/logos/chatgpt-plus.svg");
+    setPBannerImage("");
+    setPDemoVideoUrl("");
+    setPDemoVideoPos("below-banner");
+    setPDemoVideoSize("medium");
+    setPDemoVideoAlign("center");
     setPDelivery("AUTO");
     setPWarrantyDays(1);
     setPWarrantyTerms("Garantía de reemplazo de 24 horas desde la entrega.");
     setPBadge("");
     setPFeatured(true);
     setPActive(true);
+    setPOutOfStock(false);
     setPSteps(["Recibe tus credenciales al instante en tu Bóveda BillCodex."]);
     setPVariants([
       {
@@ -213,12 +207,18 @@ export function AdminTabsClient({
     setPShort(prod.shortDescription);
     setPDesc(prod.description);
     setPImageUrl(prod.imageUrl || "");
+    setPBannerImage(prod.bannerImage || "");
+    setPDemoVideoUrl(prod.demoVideoUrl || "");
+    setPDemoVideoPos(prod.demoVideoPosition || "below-banner");
+    setPDemoVideoSize(prod.demoVideoSize || "medium");
+    setPDemoVideoAlign(prod.demoVideoAlign || "center");
     setPDelivery(prod.deliveryType);
     setPWarrantyDays(prod.warrantyDays);
     setPWarrantyTerms(prod.warrantyTerms || "");
     setPBadge(prod.platformBadge || "");
     setPFeatured(prod.isFeatured);
     setPActive(prod.isActive);
+    setPOutOfStock(prod.isOutOfStock);
     setPSteps(prod.activationSteps.length ? prod.activationSteps : [""]);
     setPVariants(
       prod.variants.map((v) => ({
@@ -248,12 +248,18 @@ export function AdminTabsClient({
       shortDescription: pShort,
       description: pDesc,
       imageUrl: pImageUrl || null,
+      bannerImage: pBannerImage.trim() || null,
+      demoVideoUrl: pDemoVideoUrl.trim() || null,
+      demoVideoPosition: pDemoVideoPos,
+      demoVideoSize: pDemoVideoSize,
+      demoVideoAlign: pDemoVideoAlign,
       deliveryType: pDelivery,
       warrantyDays: Number(pWarrantyDays),
       warrantyTerms: pWarrantyTerms || null,
       platformBadge: pBadge || null,
       isFeatured: pFeatured,
       isActive: pActive,
+      isOutOfStock: pOutOfStock,
       activationSteps: pSteps,
       variants: pVariants,
     });
@@ -361,19 +367,14 @@ export function AdminTabsClient({
     router.refresh();
   };
 
-  const allVariants = products.flatMap((p) =>
-    p.variants.map((v) => ({ ...v, productName: p.name }))
-  );
-
   return (
     <div className="space-y-8">
       {/* Navegación por Pestañas */}
       <div className="flex flex-wrap gap-2 border-b border-[var(--border-subtle)] pb-4">
         {[
-          { key: "orders" as AdminTab, label: "Resumen & Pedidos", icon: ShoppingCart },
           { key: "products" as AdminTab, label: `Productos (${products.length})`, icon: Package },
           { key: "carousel" as AdminTab, label: `Carrusel / Banners (${slides.length})`, icon: ImageIcon },
-          { key: "vault" as AdminTab, label: "Bóveda & Cupones", icon: KeyRound },
+          { key: "coupons" as AdminTab, label: `Cupones (${coupons.length})`, icon: Tag },
         ].map((t) => {
           const Icon = t.icon;
           const active = tab === t.key;
@@ -395,142 +396,7 @@ export function AdminTabsClient({
         })}
       </div>
 
-      {/* TAB 1: RESUMEN & PEDIDOS */}
-      {tab === "orders" && (
-        <div className="space-y-8">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-              <div className="flex items-center justify-between text-[#739AF9]">
-                <span className="font-mono text-xs uppercase">Ingresos</span>
-                <DollarSign className="h-4 w-4" />
-              </div>
-              <p className="mt-3 font-mono text-2xl font-bold text-[var(--text-primary)]">
-                ${completedRevenue.toFixed(2)}
-              </p>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Pedidos completados (USD)
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-              <div className="flex items-center justify-between text-[#739AF9]">
-                <span className="font-mono text-xs uppercase">Por Aprobar</span>
-                <ShoppingCart className="h-4 w-4" />
-              </div>
-              <p className="mt-3 font-mono text-2xl font-bold text-[var(--text-primary)]">
-                {pendingOrdersCount}
-              </p>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Pendientes o verificando pago
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-              <div className="flex items-center justify-between text-[#739AF9]">
-                <span className="font-mono text-xs uppercase">Stock Bajo</span>
-                <AlertTriangle className="h-4 w-4" />
-              </div>
-              <p className="mt-3 font-mono text-2xl font-bold text-[var(--text-primary)]">
-                {lowStockCount}
-              </p>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Variantes AUTO con ≤ 2 claves
-              </p>
-            </div>
-
-            <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-5">
-              <div className="flex items-center justify-between text-[#739AF9]">
-                <span className="font-mono text-xs uppercase">Cupones Activos</span>
-                <Tag className="h-4 w-4" />
-              </div>
-              <p className="mt-3 font-mono text-2xl font-bold text-[var(--text-primary)]">
-                {coupons.filter((c) => c.isActive).length}
-              </p>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                Códigos promocionales vigentes
-              </p>
-            </div>
-          </div>
-
-          <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[var(--border-subtle)] font-mono text-xs uppercase text-[var(--text-muted)]">
-                <tr>
-                  <th className="px-5 py-3.5">Pedido</th>
-                  <th className="px-5 py-3.5">Cliente</th>
-                  <th className="px-5 py-3.5">Método</th>
-                  <th className="px-5 py-3.5">Total</th>
-                  <th className="px-5 py-3.5">Comprobante</th>
-                  <th className="px-5 py-3.5">Estado</th>
-                  <th className="px-5 py-3.5 text-right">Acción</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border-subtle)]">
-                {orders.map((order) => (
-                  <tr key={order.id}>
-                    <td className="px-5 py-3.5 font-mono text-xs font-medium text-[var(--text-primary)]">
-                      {order.orderNumber}
-                      <div className="text-[10px] text-[var(--text-muted)]">
-                        {order.createdAt}
-                      </div>
-                    </td>
-                    <td className="px-5 py-3.5 text-xs text-[var(--text-secondary)]">
-                      {order.customerEmail}
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs text-[var(--text-secondary)]">
-                      {order.paymentMethod}
-                    </td>
-                    <td className="px-5 py-3.5 font-mono text-xs font-semibold text-[var(--text-primary)]">
-                      ${order.totalUsd.toFixed(2)}
-                    </td>
-                    <td className="px-5 py-3.5 text-xs">
-                      {order.signedProofUrl ? (
-                        <a
-                          href={order.signedProofUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 font-mono text-xs text-[#739AF9] underline underline-offset-4"
-                        >
-                          Ver captura
-                          <ExternalLink className="h-3 w-3" />
-                        </a>
-                      ) : (
-                        <span className="text-[var(--text-muted)]">—</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <Badge
-                        variant={
-                          order.status === "COMPLETED" ? "success" : "brand"
-                        }
-                      >
-                        {order.status}
-                      </Badge>
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      {order.status !== "COMPLETED" ? (
-                        <form action={approveOrderAndDeliverAction}>
-                          <input type="hidden" name="orderId" value={order.id} />
-                          <Button type="submit" size="sm">
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Aprobar y Entregar
-                          </Button>
-                        </form>
-                      ) : (
-                        <span className="font-mono text-xs text-emerald-400">
-                          Entregado
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 2: EDITOR COMPLETO DE PRODUCTOS */}
+      {/* TAB 1: EDITOR COMPLETO DE PRODUCTOS */}
       {tab === "products" && (
         <div className="space-y-6">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -567,9 +433,14 @@ export function AdminTabsClient({
                       </p>
                     </div>
                   </div>
-                  <Badge variant={prod.isActive ? "success" : "danger"}>
-                    {prod.isActive ? "Activo" : "Oculto"}
-                  </Badge>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <Badge variant={prod.isActive ? "success" : "danger"}>
+                      {prod.isActive ? "Activo" : "Oculto"}
+                    </Badge>
+                    {prod.isOutOfStock && (
+                      <Badge variant="danger">Sin stock</Badge>
+                    )}
+                  </div>
                 </div>
 
                 <p className="line-clamp-2 text-xs text-[var(--text-secondary)]">
@@ -585,6 +456,22 @@ export function AdminTabsClient({
                   >
                     <Pencil className="h-3.5 w-3.5" />
                     Editar
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant={prod.isOutOfStock ? "outline" : "subtle"}
+                    onClick={async () => {
+                      await toggleProductStockAction(prod.id, !prod.isOutOfStock);
+                      toast.success(
+                        !prod.isOutOfStock
+                          ? "Marcado como Agotado"
+                          : "Marcado como Disponible"
+                      );
+                      router.refresh();
+                    }}
+                  >
+                    {prod.isOutOfStock ? "Marcar Disponible" : "Marcar Agotado"}
                   </Button>
                   <Button
                     type="button"
@@ -725,52 +612,61 @@ export function AdminTabsClient({
         </div>
       )}
 
-      {/* TAB 4: BÓVEDA & CUPONES */}
-      {tab === "vault" && (
+      {/* TAB 3: CUPONES */}
+      {tab === "coupons" && (
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
             <div className="flex items-center gap-2">
-              <KeyRound className="h-5 w-5 text-[#739AF9]" />
+              <Tag className="h-5 w-5 text-[#739AF9]" />
               <h2 className="text-xl font-bold text-[var(--text-primary)]">
-                Cargar Stock en Bóveda (AES-256-GCM)
+                Cupones Activos
               </h2>
             </div>
-            <form
-              action={addInventoryStockAction}
-              className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)] p-6 space-y-4"
-            >
-              <div>
-                <label className="block font-mono text-xs text-[var(--text-secondary)]">
-                  Variante de Producto
-                </label>
-                <select
-                  name="variantId"
-                  required
-                  className="mt-1.5 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] px-3 text-sm text-[var(--text-primary)] focus:outline-none"
-                >
-                  {allVariants.map((v) => (
-                    <option key={v.id} value={v.id}>
-                      {v.productName} — {v.name} (Stock: {v.stockCount})
-                    </option>
+            <div className="overflow-x-auto rounded-2xl border border-[var(--border-subtle)] bg-[var(--surface)]">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-[var(--border-subtle)] font-mono text-xs uppercase text-[var(--text-muted)]">
+                  <tr>
+                    <th className="px-5 py-3">Código</th>
+                    <th className="px-5 py-3">Descuento</th>
+                    <th className="px-5 py-3">Usos</th>
+                    <th className="px-5 py-3">Estado</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[var(--border-subtle)]">
+                  {coupons.map((c) => (
+                    <tr key={c.id}>
+                      <td className="px-5 py-3 font-mono text-xs font-semibold text-[var(--text-primary)]">
+                        {c.code}
+                      </td>
+                      <td className="px-5 py-3 font-mono text-xs text-[var(--text-secondary)]">
+                        {c.discountType === "PERCENTAGE"
+                          ? `${c.value}%`
+                          : `S/ ${c.value.toFixed(2)}`}
+                      </td>
+                      <td className="px-5 py-3 font-mono text-xs text-[var(--text-secondary)]">
+                        {c.usedCount}
+                        {c.maxUses ? ` / ${c.maxUses}` : ""}
+                      </td>
+                      <td className="px-5 py-3">
+                        <Badge variant={c.isActive ? "success" : "danger"}>
+                          {c.isActive ? "Activo" : "Inactivo"}
+                        </Badge>
+                      </td>
+                    </tr>
                   ))}
-                </select>
-              </div>
-
-              <div>
-                <label className="block font-mono text-xs text-[var(--text-secondary)]">
-                  Credenciales o Claves (una por línea)
-                </label>
-                <textarea
-                  name="credentials"
-                  required
-                  rows={4}
-                  placeholder="correo1@billcodex.io | Pass#2026&#10;correo2@billcodex.io | Pass#2026"
-                  className="mt-1.5 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-3 font-mono text-xs text-[var(--text-primary)] focus:outline-none"
-                />
-              </div>
-
-              <Button type="submit">Encriptar y Guardar en Stock</Button>
-            </form>
+                  {coupons.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={4}
+                        className="px-5 py-6 text-center text-xs text-[var(--text-muted)]"
+                      >
+                        No hay cupones creados todavía.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
           </div>
 
           <div className="space-y-4 lg:col-span-5">
@@ -871,6 +767,222 @@ export function AdminTabsClient({
                 label="Editor Visual de Logo de Herramienta"
               />
 
+              {/* Imagen del Anuncio / Banner del Producto (16:9) */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-wider text-[#739AF9]">
+                      Imagen del Anuncio / Banner (16:9)
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Se muestra como visor principal en /producto/[slug]. Si queda vacío, se genera una tarjeta promocional automática con el logo.
+                    </p>
+                  </div>
+                  {pBannerImage && (
+                    <button
+                      type="button"
+                      onClick={() => setPBannerImage("")}
+                      className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                    >
+                      Quitar banner
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-12 items-center">
+                  <div className="sm:col-span-5 aspect-video w-full overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#0A0E17] flex items-center justify-center">
+                    {pBannerImage ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={pBannerImage}
+                        alt="Vista previa banner"
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      <span className="font-mono text-[11px] text-[var(--text-muted)] px-3 text-center">
+                        Sin banner (se usará tarjeta promo automática)
+                      </span>
+                    )}
+                  </div>
+                  <div className="sm:col-span-7 space-y-2.5">
+                    <input
+                      value={pBannerImage}
+                      onChange={(e) => setPBannerImage(e.target.value)}
+                      placeholder="/banners/ejemplo.webp o URL de Supabase"
+                      className="h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 font-mono text-xs text-[var(--text-primary)]"
+                    />
+                    <label className="inline-flex items-center gap-2 rounded-xl border border-[#739AF9]/40 bg-[#739AF9]/10 px-3.5 py-2 text-xs font-medium text-[#93B4FC] hover:bg-[#739AF9]/20 cursor-pointer">
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          setUploadingBanner(true);
+                          const fd = new FormData();
+                          fd.append("file", file);
+                          const res = await uploadPublicProductAssetAction(fd);
+                          setUploadingBanner(false);
+                          if (res.ok && res.url) {
+                            setPBannerImage(res.url);
+                            toast.success("Banner subido a Supabase Storage");
+                          } else {
+                            toast.error(res.error || "Error al subir banner");
+                          }
+                        }}
+                      />
+                      {uploadingBanner ? "Subiendo banner..." : "Subir Banner a Supabase (products)"}
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              {/* Video de Demostración (Opcional) */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-wider text-[#739AF9]">
+                      Video de Demostración (Opcional)
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Sube un video MP4/WebM o pega un enlace de YouTube/Vimeo y personaliza su ubicación, tamaño y alineación.
+                    </p>
+                  </div>
+                  {pDemoVideoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setPDemoVideoUrl("")}
+                      className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                    >
+                      Quitar video
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 items-center">
+                  <input
+                    value={pDemoVideoUrl}
+                    onChange={(e) => setPDemoVideoUrl(e.target.value)}
+                    placeholder="https://youtube.com/watch?v=... o URL MP4 de Supabase"
+                    className="sm:col-span-8 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 font-mono text-xs text-[var(--text-primary)]"
+                  />
+                  <label className="sm:col-span-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#739AF9]/40 bg-[#739AF9]/10 px-3 text-xs font-medium text-[#93B4FC] hover:bg-[#739AF9]/20 cursor-pointer">
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm,video/quicktime"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadingVideo(true);
+                        const fd = new FormData();
+                        fd.append("file", file);
+                        const res = await uploadPublicProductAssetAction(fd);
+                        setUploadingVideo(false);
+                        if (res.ok && res.url) {
+                          setPDemoVideoUrl(res.url);
+                          toast.success("Video subido a Supabase Storage");
+                        } else {
+                          toast.error(res.error || "Error al subir video");
+                        }
+                      }}
+                    />
+                    {uploadingVideo ? "Subiendo video..." : "Subir Video (MP4/WebM)"}
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="block font-mono text-[11px] text-[var(--text-secondary)]">
+                      Lugar en la página
+                    </label>
+                    <select
+                      value={pDemoVideoPos}
+                      onChange={(e) => setPDemoVideoPos(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="above-banner">Arriba del banner</option>
+                      <option value="below-banner">Debajo del banner</option>
+                      <option value="below-tabs">Debajo de la información</option>
+                      <option value="inside-tab">En pestaña &quot;Video Demo&quot;</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[11px] text-[var(--text-secondary)]">
+                      Tamaño / Formato
+                    </label>
+                    <select
+                      value={pDemoVideoSize}
+                      onChange={(e) => setPDemoVideoSize(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="compact">Compacto (50% ancho)</option>
+                      <option value="medium">Mediano (75% ancho)</option>
+                      <option value="full">Ancho completo (100%)</option>
+                      <option value="vertical">Vertical 9:16 (Reels/TikTok)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[11px] text-[var(--text-secondary)]">
+                      Alineación
+                    </label>
+                    <select
+                      value={pDemoVideoAlign}
+                      onChange={(e) => setPDemoVideoAlign(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="left">Izquierda</option>
+                      <option value="center">Centrado</option>
+                      <option value="right">Derecha</option>
+                    </select>
+                  </div>
+                </div>
+
+                {pDemoVideoUrl && (
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[#070B13] p-3">
+                    <p className="mb-2 font-mono text-[10px] uppercase text-[var(--text-muted)]">
+                      Vista previa ({pDemoVideoPos} · {pDemoVideoSize} · {pDemoVideoAlign})
+                    </p>
+                    <div
+                      className={`flex ${
+                        pDemoVideoAlign === "left"
+                          ? "justify-start"
+                          : pDemoVideoAlign === "right"
+                            ? "justify-end"
+                            : "justify-center"
+                      }`}
+                    >
+                      <div
+                        className={
+                          pDemoVideoSize === "vertical"
+                            ? "w-40 aspect-[9/16]"
+                            : pDemoVideoSize === "compact"
+                              ? "w-1/2 aspect-video"
+                              : pDemoVideoSize === "medium"
+                                ? "w-3/4 aspect-video"
+                                : "w-full aspect-video"
+                        }
+                      >
+                        {pDemoVideoUrl.includes("youtube.com") ||
+                        pDemoVideoUrl.includes("youtu.be") ||
+                        pDemoVideoUrl.includes("vimeo.com") ? (
+                          <div className="flex h-full w-full items-center justify-center rounded-lg border border-[#739AF9]/30 bg-black/60 font-mono text-xs text-[#93B4FC] px-2 text-center">
+                            Video embebido listo ({pDemoVideoSize})
+                          </div>
+                        ) : (
+                          <video
+                            src={pDemoVideoUrl}
+                            controls
+                            className="h-full w-full rounded-lg object-cover bg-black"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="block font-mono text-xs text-[var(--text-secondary)]">
@@ -948,6 +1060,151 @@ export function AdminTabsClient({
                     className="mt-1 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-3 text-sm text-[var(--text-primary)]"
                   />
                 </div>
+              </div>
+
+              {/* Video de Demostración (Opcional) */}
+              <div className="rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-secondary)] p-4 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <p className="font-mono text-xs uppercase tracking-wider text-[#739AF9]">
+                      Video de Demostración (Opcional)
+                    </p>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Sube un video MP4/WebM o pega un enlace de YouTube/Vimeo y personaliza su ubicación, tamaño y alineación.
+                    </p>
+                  </div>
+                  {pDemoVideoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setPDemoVideoUrl("")}
+                      className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1 text-xs text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                    >
+                      Quitar video
+                    </button>
+                  )}
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-12 items-center">
+                  <input
+                    value={pDemoVideoUrl}
+                    onChange={(e) => setPDemoVideoUrl(e.target.value)}
+                    placeholder="https://youtube.com/watch?v=... o URL MP4 de Supabase"
+                    className="sm:col-span-8 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 font-mono text-xs text-[var(--text-primary)]"
+                  />
+                  <label className="sm:col-span-4 inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-[#739AF9]/40 bg-[#739AF9]/10 px-3 text-xs font-medium text-[#93B4FC] hover:bg-[#739AF9]/20 cursor-pointer">
+                    <input
+                      type="file"
+                      accept="video/mp4,video/webm,video/quicktime"
+                      className="hidden"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        setUploadingVideo(true);
+                        const fd = new FormData();
+                        fd.append("file", file);
+                        const res = await uploadPublicProductAssetAction(fd);
+                        setUploadingVideo(false);
+                        if (res.ok && res.url) {
+                          setPDemoVideoUrl(res.url);
+                          toast.success("Video subido a Supabase Storage");
+                        } else {
+                          toast.error(res.error || "Error al subir video");
+                        }
+                      }}
+                    />
+                    {uploadingVideo ? "Subiendo video..." : "Subir Video (MP4/WebM)"}
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div>
+                    <label className="block font-mono text-[11px] text-[var(--text-secondary)]">
+                      Lugar en la página
+                    </label>
+                    <select
+                      value={pDemoVideoPos}
+                      onChange={(e) => setPDemoVideoPos(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="above-banner">Arriba del banner</option>
+                      <option value="below-banner">Debajo del banner</option>
+                      <option value="below-tabs">Debajo de la información</option>
+                      <option value="inside-tab">En pestaña &quot;Video Demo&quot;</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[11px] text-[var(--text-secondary)]">
+                      Tamaño / Formato
+                    </label>
+                    <select
+                      value={pDemoVideoSize}
+                      onChange={(e) => setPDemoVideoSize(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="compact">Compacto (50% ancho)</option>
+                      <option value="medium">Mediano (75% ancho)</option>
+                      <option value="full">Ancho completo (100%)</option>
+                      <option value="vertical">Vertical 9:16 (Reels/TikTok)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block font-mono text-[11px] text-[var(--text-secondary)]">
+                      Alineación
+                    </label>
+                    <select
+                      value={pDemoVideoAlign}
+                      onChange={(e) => setPDemoVideoAlign(e.target.value)}
+                      className="mt-1 h-10 w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--surface)] px-3 text-xs text-[var(--text-primary)]"
+                    >
+                      <option value="left">Izquierda</option>
+                      <option value="center">Centrado</option>
+                      <option value="right">Derecha</option>
+                    </select>
+                  </div>
+                </div>
+
+                {pDemoVideoUrl && (
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[#070B13] p-3">
+                    <p className="mb-2 font-mono text-[10px] uppercase text-[var(--text-muted)]">
+                      Vista previa ({pDemoVideoPos} · {pDemoVideoSize} · {pDemoVideoAlign})
+                    </p>
+                    <div
+                      className={`flex ${
+                        pDemoVideoAlign === "left"
+                          ? "justify-start"
+                          : pDemoVideoAlign === "right"
+                            ? "justify-end"
+                            : "justify-center"
+                      }`}
+                    >
+                      <div
+                        className={
+                          pDemoVideoSize === "vertical"
+                            ? "w-40 aspect-[9/16]"
+                            : pDemoVideoSize === "compact"
+                              ? "w-1/2 aspect-video"
+                              : pDemoVideoSize === "medium"
+                                ? "w-3/4 aspect-video"
+                                : "w-full aspect-video"
+                        }
+                      >
+                        {pDemoVideoUrl.includes("youtube.com") ||
+                        pDemoVideoUrl.includes("youtu.be") ||
+                        pDemoVideoUrl.includes("vimeo.com") ? (
+                          <div className="flex h-full w-full items-center justify-center rounded-lg border border-[#739AF9]/30 bg-black/60 font-mono text-xs text-[#93B4FC] px-2 text-center">
+                            Video embebido listo ({pDemoVideoSize})
+                          </div>
+                        ) : (
+                          <video
+                            src={pDemoVideoUrl}
+                            controls
+                            className="h-full w-full rounded-lg object-cover bg-black"
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -1222,6 +1479,15 @@ export function AdminTabsClient({
                     className="accent-[#739AF9]"
                   />
                   Producto Activo / Visible
+                </label>
+                <label className="inline-flex items-center gap-2 text-sm text-rose-400 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={pOutOfStock}
+                    onChange={(e) => setPOutOfStock(e.target.checked)}
+                    className="accent-rose-500"
+                  />
+                  Fuera de stock (Agotado)
                 </label>
               </div>
 

@@ -4,7 +4,6 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { encryptCredential } from "@/lib/crypto";
 import { uploadProductImage } from "@/lib/supabase-admin";
 import { AccountType, DeliveryType, DiscountType } from "@prisma/client";
 
@@ -23,8 +22,15 @@ export async function uploadPublicProductAssetAction(formData: FormData) {
   if (!file || file.size === 0) {
     return { ok: false, error: "Archivo vacío o inválido." };
   }
-  if (file.size > 5 * 1024 * 1024) {
-    return { ok: false, error: "La imagen no debe superar los 5 MB." };
+  const isVideo = file.type.startsWith("video/");
+  const maxBytes = isVideo ? 50 * 1024 * 1024 : 5 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    return {
+      ok: false,
+      error: isVideo
+        ? "El video no debe superar los 50 MB."
+        : "La imagen no debe superar los 5 MB.",
+    };
   }
 
   const buffer = Buffer.from(await file.arrayBuffer());
@@ -55,12 +61,27 @@ const productUpsertSchema = z.object({
   shortDescription: z.string().min(4).max(280),
   description: z.string().min(4),
   imageUrl: z.string().optional().nullable(),
+  bannerImage: z.string().optional().nullable(),
+  demoVideoUrl: z.string().optional().nullable(),
+  demoVideoPosition: z
+    .enum(["above-banner", "below-banner", "below-tabs", "inside-tab"])
+    .optional()
+    .default("below-banner"),
+  demoVideoSize: z
+    .enum(["compact", "medium", "full", "vertical"])
+    .optional()
+    .default("medium"),
+  demoVideoAlign: z
+    .enum(["left", "center", "right"])
+    .optional()
+    .default("center"),
   deliveryType: z.nativeEnum(DeliveryType),
   warrantyDays: z.coerce.number().int().min(0),
   warrantyTerms: z.string().optional().nullable(),
   platformBadge: z.string().optional().nullable(),
   isFeatured: z.boolean(),
   isActive: z.boolean(),
+  isOutOfStock: z.boolean().optional().default(false),
   activationSteps: z.array(z.string()),
   variants: z.array(variantInputSchema).min(1),
 });
@@ -97,12 +118,18 @@ export async function upsertProductAction(rawInput: unknown) {
           shortDescription: data.shortDescription.trim(),
           description: data.description.trim(),
           images,
+          bannerImage: data.bannerImage?.trim() || null,
+          demoVideoUrl: data.demoVideoUrl?.trim() || null,
+          demoVideoPosition: data.demoVideoPosition,
+          demoVideoSize: data.demoVideoSize,
+          demoVideoAlign: data.demoVideoAlign,
           deliveryType: data.deliveryType,
           warrantyDays: data.warrantyDays,
           warrantyTerms: data.warrantyTerms?.trim() || null,
           platformBadge: data.platformBadge?.trim() || null,
           isFeatured: data.isFeatured,
           isActive: data.isActive,
+          isOutOfStock: data.isOutOfStock,
           activationSteps: data.activationSteps.filter((s) => s.trim()),
         },
       });
@@ -115,12 +142,18 @@ export async function upsertProductAction(rawInput: unknown) {
           shortDescription: data.shortDescription.trim(),
           description: data.description.trim(),
           images,
+          bannerImage: data.bannerImage?.trim() || null,
+          demoVideoUrl: data.demoVideoUrl?.trim() || null,
+          demoVideoPosition: data.demoVideoPosition,
+          demoVideoSize: data.demoVideoSize,
+          demoVideoAlign: data.demoVideoAlign,
           deliveryType: data.deliveryType,
           warrantyDays: data.warrantyDays,
           warrantyTerms: data.warrantyTerms?.trim() || null,
           platformBadge: data.platformBadge?.trim() || null,
           isFeatured: data.isFeatured,
           isActive: data.isActive,
+          isOutOfStock: data.isOutOfStock,
           activationSteps: data.activationSteps.filter((s) => s.trim()),
         },
       });
@@ -178,7 +211,7 @@ export async function upsertProductAction(rawInput: unknown) {
   revalidatePath("/");
   revalidatePath("/catalogo");
   revalidatePath(`/producto/${cleanSlug}`);
-  revalidatePath("/admin");
+  revalidatePath("/edisonvi");
   return { ok: true };
 }
 
@@ -219,7 +252,7 @@ export async function duplicateProductAction(productId: string) {
     },
   });
 
-  revalidatePath("/admin");
+  revalidatePath("/edisonvi");
   revalidatePath("/catalogo");
   return { ok: true };
 }
@@ -234,7 +267,7 @@ export async function deleteProductAction(productId: string) {
     });
     revalidatePath("/");
     revalidatePath("/catalogo");
-    revalidatePath("/admin");
+    revalidatePath("/edisonvi");
     return {
       ok: true,
       archived: true,
@@ -245,8 +278,25 @@ export async function deleteProductAction(productId: string) {
   await prisma.product.delete({ where: { id: productId } });
   revalidatePath("/");
   revalidatePath("/catalogo");
-  revalidatePath("/admin");
+  revalidatePath("/edisonvi");
   return { ok: true, archived: false };
+}
+
+export async function toggleProductStockAction(
+  productId: string,
+  isOutOfStock: boolean
+) {
+  await requireAdmin();
+  const updated = await prisma.product.update({
+    where: { id: productId },
+    data: { isOutOfStock },
+    select: { slug: true },
+  });
+  revalidatePath("/");
+  revalidatePath("/catalogo");
+  revalidatePath(`/producto/${updated.slug}`);
+  revalidatePath("/edisonvi");
+  return { ok: true };
 }
 
 const slideSchema = z.object({
@@ -323,7 +373,7 @@ export async function upsertHeroSlideAction(rawInput: unknown) {
   }
 
   revalidatePath("/");
-  revalidatePath("/admin");
+  revalidatePath("/edisonvi");
   return { ok: true };
 }
 
@@ -331,7 +381,7 @@ export async function deleteHeroSlideAction(slideId: string) {
   await requireAdmin();
   await prisma.heroSlide.delete({ where: { id: slideId } });
   revalidatePath("/");
-  revalidatePath("/admin");
+  revalidatePath("/edisonvi");
   return { ok: true };
 }
 
@@ -345,94 +395,8 @@ export async function toggleHeroSlideActiveAction(
     data: { isActive },
   });
   revalidatePath("/");
-  revalidatePath("/admin");
+  revalidatePath("/edisonvi");
   return { ok: true };
-}
-
-export async function approveOrderAndDeliverAction(formData: FormData) {
-  await requireAdmin();
-  const orderId = String(formData.get("orderId") || "");
-  if (!orderId) return;
-
-  await prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({
-      where: { id: orderId },
-      include: { items: true },
-    });
-
-    if (!order || order.status === "COMPLETED") return;
-
-    const now = new Date();
-    for (const item of order.items) {
-      const availableCreds = await tx.digitalInventory.findMany({
-        where: { variantId: item.variantId, isSold: false },
-        take: item.quantity,
-        orderBy: { createdAt: "asc" },
-      });
-
-      if (availableCreds.length > 0) {
-        await tx.digitalInventory.updateMany({
-          where: { id: { in: availableCreds.map((c) => c.id) } },
-          data: {
-            isSold: true,
-            soldAt: now,
-            orderItemId: item.id,
-          },
-        });
-      }
-
-      const expiresAt = new Date(
-        now.getTime() + item.durationDays * 24 * 60 * 60 * 1000
-      );
-
-      await tx.orderItem.update({
-        where: { id: item.id },
-        data: {
-          subscriptionExpiresAt: expiresAt,
-          warrantyEndsAt: expiresAt,
-        },
-      });
-    }
-
-    await tx.order.update({
-      where: { id: orderId },
-      data: {
-        status: "COMPLETED",
-        paidAt: now,
-      },
-    });
-  });
-
-  revalidatePath("/admin");
-}
-
-export async function addInventoryStockAction(formData: FormData) {
-  await requireAdmin();
-  const variantId = String(formData.get("variantId") || "");
-  const rawLines = String(formData.get("credentials") || "");
-
-  const lines = rawLines
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .filter(Boolean);
-
-  if (!variantId || lines.length === 0) return;
-
-  const encryptedRows = lines.map((line) => {
-    const enc = encryptCredential(line);
-    return {
-      variantId,
-      credentialData: enc.credentialData,
-      iv: enc.iv,
-      authTag: enc.authTag,
-      isSold: false,
-    };
-  });
-
-  await prisma.digitalInventory.createMany({ data: encryptedRows });
-
-  revalidatePath("/admin");
-  revalidatePath("/catalogo");
 }
 
 const couponSchema = z.object({
@@ -471,5 +435,5 @@ export async function createCouponAction(formData: FormData) {
     },
   });
 
-  revalidatePath("/admin");
+  revalidatePath("/edisonvi");
 }
